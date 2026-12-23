@@ -1,0 +1,12 @@
+{"type":"summary","summary":"Earlier work","leafUuid":"x"}
+{"type":"user","message":{"role":"user","content":"Tidy up the README."},"timestamp":"2026-12-17T08:00:00.000Z","sessionId":"cc-noise","cwd":"/home/dev/code/web"}
+{"type":"api-request","whatever":true}
+this line is not json
+{"type":"user","message":{"role":"user","content":"<system-reminder>meta</system-reminder>"},"isMeta":true,"timestamp":"2026-12-17T08:00:01.000Z","sessionId":"cc-noise"}
+{"type":"assistant","message":{"id":"m0","role":"assistant","model":"<synthetic>","content":[{"type":"text","text":"No response requested."}],"stop_reason":"end_turn"},"timestamp":"2026-12-17T08:00:02.000Z","sessionId":"cc-noise"}
+{"type":"assistant","message":"not-an-object","timestamp":"2026-12-17T08:00:03.000Z"}
+{"type":"assistant","message":{"id":"m1","role":"assistant","model":"model-a","content":[{"type":"tool_use","id":"t1","name":"Edit","input":{"file_path":"/home/dev/code/web/README.md","old_string":"Teh","new_string":"The"}}],"stop_reason":"tool_use"},"timestamp":"2026-12-17T08:00:05.000Z","sessionId":"cc-noise"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"The file has been updated.","is_error":false}]},"timestamp":"2026-12-17T08:00:06.000Z","sessionId":"cc-noise"}
+{"type":"assistant","message":{"id":"m2","role":"assistant","model":"model-a","content":[{"type":"text","text":"Done!"}],"stop_reason":"end_turn"},"timestamp":"2026-12-17T08:00:07.000Z","sessionId":"cc-noise"}
+{"type":"system","subtype":"compact_boundary","compactMetadata":{}}
+{"type":"user","message":{"role":"user","content":"Summary of the conversation so far"},"isCompactSummary":true,"timestamp":"2026-12-17T08:10:00.000Z","sessionId":"cc-noise"}

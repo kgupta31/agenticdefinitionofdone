@@ -1,0 +1,40 @@
+name: A verdict looks wrong
+description: agenticdone called a claim backed, unverified or contradicted, and you think it's wrong.
+labels: [accuracy]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Wrong verdicts are the most useful thing you can report.
+        **Please don't paste real logs.** They can contain code, paths and secrets. Describe what
+        happened instead, or write a tiny made-up example that shows the same thing.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex]
+    validations:
+      required: true
+  - type: input
+    id: verdict
+    attributes:
+      label: What agenticdone said
+      placeholder: e.g. "unverified: code changed after the last passing run"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What really happened
+      description: The order of events. Commands, edits, and the claim, in your own words.
+      placeholder: |
+        1. ran `pnpm test` → passed
+        2. edited README.md only
+        3. said "Done, tests pass"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: agenticdone version
+      description: Output of `agenticdone --version`

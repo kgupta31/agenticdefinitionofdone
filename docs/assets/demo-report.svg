@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="782" height="668" viewBox="0 0 782 668" role="img" aria-labelledby="t d">
+<title id="t">agenticdone reads a month of agent sessions and shows which &quot;done&quot; claims were backed by a passing check</title>
+<desc id="d">$ agenticdone
+agenticdone · checked 20 agent sessions from the last 30 days
+        Claude Code 14 · Codex 6
+
+Your agents said &quot;done&quot; or that checks pass 19 times.
+
+  ✔ 11  backed           every required check passed after the last change
+  ✖  2  contradicted     a required check's last run failed
+  ✖  4  unverified       code changed after a check passed (3) · a check never ran (1)
+  ?  2  could not check  the run's result was not visible (piped, backgrounded, cut off)
+
+  Unverified or contradicted: 6 of 17 checkable claims (35%)
+  By agent:  Claude Code 3/11 · Codex 3/6
+  Trend:     last 7 days 1/6 · before that 5/11
+  Also: 1 turn ended with code changed after the last test run, without any claim.
+
+Worst catch · Dec 1, 12:07 · invoice-app · Codex
+  12:04    edit invoices/tax.py
+  12:06  ✖ pytest -q
+  12:07    &quot;All tests pass now.&quot;
+  Missing: tests (last run failed)
+  Re-run now:  cd ~/code/invoice-app &amp;&amp; pytest -q
+               (checks today's code, not the code at the time of the claim)
+
+Next
+  agenticdone --all     see every claim, newest first
+  agenticdone rules     fix it with one paragraph in your agent's instructions
+  agenticdone guard     catch it live in Claude Code
+  agenticdone init      write down this project's definition of done</desc>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14px;white-space:pre}
+.a{opacity:0;animation-duration:10.72s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.r0{animation-name:k0}@keyframes k0{0%,5.60%{opacity:0}5.61%,97%{opacity:1}100%{opacity:0}}
+.c0_0{animation-name:k0_0}@keyframes k0_0{0%,5.60%{opacity:0}5.61%,97%{opacity:1}100%{opacity:0}}
+.c0_1{animation-name:k0_1}@keyframes k0_1{0%,6.16%{opacity:0}6.17%,97%{opacity:1}100%{opacity:0}}
+.c0_2{animation-name:k0_2}@keyframes k0_2{0%,6.72%{opacity:0}6.73%,97%{opacity:1}100%{opacity:0}}
+.c0_3{animation-name:k0_3}@keyframes k0_3{0%,7.28%{opacity:0}7.29%,97%{opacity:1}100%{opacity:0}}
+.c0_4{animation-name:k0_4}@keyframes k0_4{0%,7.84%{opacity:0}7.85%,97%{opacity:1}100%{opacity:0}}
+.c0_5{animation-name:k0_5}@keyframes k0_5{0%,8.40%{opacity:0}8.41%,97%{opacity:1}100%{opacity:0}}
+.c0_6{animation-name:k0_6}@keyframes k0_6{0%,8.96%{opacity:0}8.97%,97%{opacity:1}100%{opacity:0}}
+.c0_7{animation-name:k0_7}@keyframes k0_7{0%,9.51%{opacity:0}9.52%,97%{opacity:1}100%{opacity:0}}
+.c0_8{animation-name:k0_8}@keyframes k0_8{0%,10.07%{opacity:0}10.08%,97%{opacity:1}100%{opacity:0}}
+.c0_9{animation-name:k0_9}@keyframes k0_9{0%,10.63%{opacity:0}10.64%,97%{opacity:1}100%{opacity:0}}
+.c0_10{animation-name:k0_10}@keyframes k0_10{0%,11.19%{opacity:0}11.20%,97%{opacity:1}100%{opacity:0}}
+.r1{animation-name:k1}@keyframes k1{0%,16.42%{opacity:0}16.43%,97%{opacity:1}100%{opacity:0}}
+.r2{animation-name:k2}@keyframes k2{0%,17.07%{opacity:0}17.08%,97%{opacity:1}100%{opacity:0}}
+.r3{animation-name:k3}@keyframes k3{0%,17.72%{opacity:0}17.73%,97%{opacity:1}100%{opacity:0}}
+.r4{animation-name:k4}@keyframes k4{0%,18.00%{opacity:0}18.01%,97%{opacity:1}100%{opacity:0}}
+.r5{animation-name:k5}@keyframes k5{0%,18.66%{opacity:0}18.67%,97%{opacity:1}100%{opacity:0}}
+.r6{animation-name:k6}@keyframes k6{0%,18.94%{opacity:0}18.95%,97%{opacity:1}100%{opacity:0}}
+.r7{animation-name:k7}@keyframes k7{0%,19.59%{opacity:0}19.60%,97%{opacity:1}100%{opacity:0}}
+.r8{animation-name:k8}@keyframes k8{0%,20.24%{opacity:0}20.25%,97%{opacity:1}100%{opacity:0}}
+.r9{animation-name:k9}@keyframes k9{0%,20.90%{opacity:0}20.91%,97%{opacity:1}100%{opacity:0}}
+.r10{animation-name:k10}@keyframes k10{0%,21.55%{opacity:0}21.56%,97%{opacity:1}100%{opacity:0}}
+.r11{animation-name:k11}@keyframes k11{0%,21.83%{opacity:0}21.84%,97%{opacity:1}100%{opacity:0}}
+.r12{animation-name:k12}@keyframes k12{0%,22.48%{opacity:0}22.49%,97%{opacity:1}100%{opacity:0}}
+.r13{animation-name:k13}@keyframes k13{0%,23.13%{opacity:0}23.14%,97%{opacity:1}100%{opacity:0}}
+.r14{animation-name:k14}@keyframes k14{0%,23.79%{opacity:0}23.80%,97%{opacity:1}100%{opacity:0}}
+.r15{animation-name:k15}@keyframes k15{0%,24.44%{opacity:0}24.45%,97%{opacity:1}100%{opacity:0}}
+.r16{animation-name:k16}@keyframes k16{0%,24.72%{opacity:0}24.73%,97%{opacity:1}100%{opacity:0}}
+.r17{animation-name:k17}@keyframes k17{0%,25.37%{opacity:0}25.38%,97%{opacity:1}100%{opacity:0}}
+.r18{animation-name:k18}@keyframes k18{0%,26.03%{opacity:0}26.04%,97%{opacity:1}100%{opacity:0}}
+.r19{animation-name:k19}@keyframes k19{0%,26.68%{opacity:0}26.69%,97%{opacity:1}100%{opacity:0}}
+.r20{animation-name:k20}@keyframes k20{0%,27.33%{opacity:0}27.34%,97%{opacity:1}100%{opacity:0}}
+.r21{animation-name:k21}@keyframes k21{0%,27.99%{opacity:0}28.00%,97%{opacity:1}100%{opacity:0}}
+.r22{animation-name:k22}@keyframes k22{0%,28.64%{opacity:0}28.65%,97%{opacity:1}100%{opacity:0}}
+.r23{animation-name:k23}@keyframes k23{0%,29.29%{opacity:0}29.30%,97%{opacity:1}100%{opacity:0}}
+.r24{animation-name:k24}@keyframes k24{0%,29.57%{opacity:0}29.58%,97%{opacity:1}100%{opacity:0}}
+.r25{animation-name:k25}@keyframes k25{0%,30.22%{opacity:0}30.23%,97%{opacity:1}100%{opacity:0}}
+.r26{animation-name:k26}@keyframes k26{0%,30.88%{opacity:0}30.89%,97%{opacity:1}100%{opacity:0}}
+.r27{animation-name:k27}@keyframes k27{0%,31.53%{opacity:0}31.54%,97%{opacity:1}100%{opacity:0}}
+.r28{animation-name:k28}@keyframes k28{0%,32.18%{opacity:0}32.19%,97%{opacity:1}100%{opacity:0}}
+.r29{animation-name:k29}@keyframes k29{0%,32.84%{opacity:0}32.85%,97%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a{animation:none;opacity:1}}
+</style>
+<rect width="782" height="668" rx="10" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="781" height="667" rx="10" fill="none" stroke="#30363d"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f57"/><circle cx="40" cy="18" r="6" fill="#febc2e"/><circle cx="60" cy="18" r="6" fill="#28c840"/>
+<text x="391" y="22" text-anchor="middle" fill="#9da7b3" style="font-size:12px">made-up demo data · real agenticdone output</text>
+<text x="20" y="52" class="a r0"><tspan fill="#3fb950">$</tspan> <tspan fill="#e6edf3" font-weight="bold"><tspan class="a c0_0">a</tspan><tspan class="a c0_1">g</tspan><tspan class="a c0_2">e</tspan><tspan class="a c0_3">n</tspan><tspan class="a c0_4">t</tspan><tspan class="a c0_5">i</tspan><tspan class="a c0_6">c</tspan><tspan class="a c0_7">d</tspan><tspan class="a c0_8">o</tspan><tspan class="a c0_9">n</tspan><tspan class="a c0_10">e</tspan></tspan></text>
+<text x="20" y="72" class="a r1"><tspan fill="#e6edf3" font-weight="bold">agenticdone</tspan><tspan fill="#e6edf3"> · checked 20 agent sessions from the last 30 days</tspan></text>
+<text x="20" y="92" class="a r2"><tspan fill="#e6edf3">        </tspan><tspan fill="#9da7b3">Claude Code 14 · Codex 6</tspan></text>
+<text x="20" y="132" class="a r4"><tspan fill="#e6edf3">Your agents said &quot;done&quot; or that checks pass </tspan><tspan fill="#e6edf3" font-weight="bold">19</tspan><tspan fill="#e6edf3"> times.</tspan></text>
+<text x="20" y="172" class="a r6"><tspan fill="#e6edf3">  </tspan><tspan fill="#3fb950">✔</tspan><tspan fill="#e6edf3"> 11  backed           every required check passed after the last change</tspan></text>
+<text x="20" y="192" class="a r7"><tspan fill="#e6edf3">  </tspan><tspan fill="#ff7b72">✖</tspan><tspan fill="#e6edf3">  2  contradicted     a required check's last run failed</tspan></text>
+<text x="20" y="212" class="a r8"><tspan fill="#e6edf3">  </tspan><tspan fill="#ff7b72">✖</tspan><tspan fill="#e6edf3">  4  unverified       code changed after a check passed (3) · a check never ran (1)</tspan></text>
+<text x="20" y="232" class="a r9"><tspan fill="#e6edf3">  </tspan><tspan fill="#e3b341">?</tspan><tspan fill="#e6edf3">  2  could not check  the run's result was not visible (piped, backgrounded, cut off)</tspan></text>
+<text x="20" y="272" class="a r11"><tspan fill="#e6edf3">  </tspan><tspan fill="#e6edf3" font-weight="bold">Unverified or contradicted: 6 of 17 checkable claims (35%)</tspan></text>
+<text x="20" y="292" class="a r12"><tspan fill="#e6edf3">  By agent:  Claude Code 3/11 · Codex 3/6</tspan></text>
+<text x="20" y="312" class="a r13"><tspan fill="#e6edf3">  Trend:     last 7 days 1/6 · before that 5/11</tspan></text>
+<text x="20" y="332" class="a r14"><tspan fill="#9da7b3">  Also: 1 turn ended with code changed after the last test run, without any claim.</tspan></text>
+<text x="20" y="372" class="a r16"><tspan fill="#e6edf3" font-weight="bold">Worst catch · Dec 1, 12:07 · invoice-app · Codex</tspan></text>
+<text x="20" y="392" class="a r17"><tspan fill="#e6edf3">  </tspan><tspan fill="#9da7b3">12:04</tspan><tspan fill="#e6edf3">    edit invoices/tax.py</tspan></text>
+<text x="20" y="412" class="a r18"><tspan fill="#e6edf3">  </tspan><tspan fill="#9da7b3">12:06</tspan><tspan fill="#e6edf3">  </tspan><tspan fill="#ff7b72">✖</tspan><tspan fill="#e6edf3"> pytest -q</tspan></text>
+<text x="20" y="432" class="a r19"><tspan fill="#e6edf3">  </tspan><tspan fill="#9da7b3">12:07</tspan><tspan fill="#e6edf3">    </tspan><tspan fill="#e6edf3" font-weight="bold">&quot;All tests pass now.&quot;</tspan></text>
+<text x="20" y="452" class="a r20"><tspan fill="#e6edf3">  Missing: tests (last run failed)</tspan></text>
+<text x="20" y="472" class="a r21"><tspan fill="#e6edf3">  Re-run now:  </tspan><tspan fill="#79c0ff">cd ~/code/invoice-app &amp;&amp; pytest -q</tspan></text>
+<text x="20" y="492" class="a r22"><tspan fill="#9da7b3">               (checks today's code, not the code at the time of the claim)</tspan></text>
+<text x="20" y="532" class="a r24"><tspan fill="#e6edf3" font-weight="bold">Next</tspan></text>
+<text x="20" y="552" class="a r25"><tspan fill="#e6edf3">  </tspan><tspan fill="#79c0ff">agenticdone --all</tspan><tspan fill="#e6edf3">     see every claim, newest first</tspan></text>
+<text x="20" y="572" class="a r26"><tspan fill="#e6edf3">  </tspan><tspan fill="#79c0ff">agenticdone rules</tspan><tspan fill="#e6edf3">     fix it with one paragraph in your agent's instructions</tspan></text>
+<text x="20" y="592" class="a r27"><tspan fill="#e6edf3">  </tspan><tspan fill="#79c0ff">agenticdone guard</tspan><tspan fill="#e6edf3">     catch it live in Claude Code</tspan></text>
+<text x="20" y="612" class="a r28"><tspan fill="#e6edf3">  </tspan><tspan fill="#79c0ff">agenticdone init</tspan><tspan fill="#e6edf3">      write down this project's definition of done</tspan></text>
+</svg>

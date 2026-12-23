@@ -1,0 +1,48 @@
+{
+  "name": "agenticdefinitionofdone",
+  "version": "0.1.0-dev",
+  "license": "MIT",
+  "description": "Checks whether your AI coding agent's \"done\" is backed by evidence. Runs locally.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "agenticdone": "dist/agenticdone.mjs",
+    "agenticdefinitionofdone": "dist/agenticdone.mjs"
+  },
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "demos": "npm run build && node --import tsx scripts/render-demos.mjs",
+    "prepublishOnly": "node scripts/prepublish-guard.mjs && npm run check"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "files": [
+    "dist/agenticdone.mjs",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kgupta31/agenticdefinitionofdone.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kgupta31/agenticdefinitionofdone/issues"
+  },
+  "homepage": "https://github.com/kgupta31/agenticdefinitionofdone#readme",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "definition-of-done",
+    "verification",
+    "cli"
+  ]
+}

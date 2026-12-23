@@ -1,0 +1,21 @@
+name: agenticdone didn't understand my project
+description: It missed (or misread) how your project runs its tests or typecheck.
+labels: [project-profile]
+body:
+  - type: markdown
+    attributes:
+      value: Run `agenticdone init` in the project and tell us what it printed and what it should have found.
+  - type: textarea
+    id: init
+    attributes:
+      label: Output of `agenticdone init`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should have found
+      description: Which file defines your test command (package.json, Makefile, CI file …) and a short, made-up excerpt.
+    validations:
+      required: true

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+.env
+.env.*
+# never commit real agent transcripts or label data
+.agenticdone/
+real-transcripts/
+
+# local tool state (browser automation etc.)
+.gstack/

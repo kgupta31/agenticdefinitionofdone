@@ -1,0 +1,7 @@
+# Who GitHub asks to review a change. The last matching line wins.
+*                      @kgupta31
+# Anything that changes what the tool reads, sends or stores needs the maintainer's eye.
+/src/readers/          @kgupta31
+/src/redact*           @kgupta31
+/docs/privacy.md       @kgupta31
+/SECURITY.md           @kgupta31

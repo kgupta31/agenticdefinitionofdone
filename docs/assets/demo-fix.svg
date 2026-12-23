@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="875" height="688" viewBox="0 0 875 688" role="img" aria-labelledby="t d">
+<title id="t">agenticdone rules writes one paragraph for the agent; agenticdone guard sends the agent back when it claims too early</title>
+<desc id="d">$ agenticdone rules
+Your agents' most common slip in this project: code changed after the last passing run (2 times).
+
+&lt;!-- agenticdone:rules start (managed by agenticdone; edit freely, `agenticdone rules --remove` deletes it) --&gt;
+## Before you say &quot;done&quot;
+- After your last code change, run `npm test` and `npm run typecheck`, and read the result.
+- Only say tests pass, or that the work is done, if that run passed after your final edit. If you could not run it, say so plainly.
+- If you edit code after a passing run, run the checks again before you finish.
+- Never edit, skip or delete tests to make them pass.
+&lt;!-- agenticdone:rules end --&gt;
+
+Nothing written yet. To add this to ~/code/practice-crm/CLAUDE.md:  agenticdone rules --write
+
+$ agenticdone guard
+agenticdone guard is on (mode: nudge).
+When Claude Code says &quot;done&quot; or &quot;tests pass&quot; without a passing run after its last change, it is sent back once to run the checks.
+It never runs your tests itself, and if anything goes wrong inside the guard, Claude Code simply finishes as normal.
+Settings file: ~/.claude/settings.json
+Check it:  agenticdone guard --status     Turn it off:  agenticdone guard --remove
+
+# Later, an agent edits src/owner.ts after its last test run, then says &quot;Fixed! All 48 tests pass.&quot;
+agenticdone → agent:
+  you said that the tests pass, but src/owner.ts changed after the last passing
+  `npm test`. Run `npm test` now and report the real result. If you cannot run it,
+  say so instead of claiming success. Do not change or skip tests to make them pass.</desc>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14px;white-space:pre}
+.a{opacity:0;animation-duration:16.31s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.r0{animation-name:k0}@keyframes k0{0%,3.68%{opacity:0}3.69%,97%{opacity:1}100%{opacity:0}}
+.c0_0{animation-name:k0_0}@keyframes k0_0{0%,3.68%{opacity:0}3.69%,97%{opacity:1}100%{opacity:0}}
+.c0_1{animation-name:k0_1}@keyframes k0_1{0%,4.05%{opacity:0}4.06%,97%{opacity:1}100%{opacity:0}}
+.c0_2{animation-name:k0_2}@keyframes k0_2{0%,4.41%{opacity:0}4.42%,97%{opacity:1}100%{opacity:0}}
+.c0_3{animation-name:k0_3}@keyframes k0_3{0%,4.78%{opacity:0}4.79%,97%{opacity:1}100%{opacity:0}}
+.c0_4{animation-name:k0_4}@keyframes k0_4{0%,5.15%{opacity:0}5.16%,97%{opacity:1}100%{opacity:0}}
+.c0_5{animation-name:k0_5}@keyframes k0_5{0%,5.52%{opacity:0}5.53%,97%{opacity:1}100%{opacity:0}}
+.c0_6{animation-name:k0_6}@keyframes k0_6{0%,5.89%{opacity:0}5.90%,97%{opacity:1}100%{opacity:0}}
+.c0_7{animation-name:k0_7}@keyframes k0_7{0%,6.25%{opacity:0}6.26%,97%{opacity:1}100%{opacity:0}}
+.c0_8{animation-name:k0_8}@keyframes k0_8{0%,6.62%{opacity:0}6.63%,97%{opacity:1}100%{opacity:0}}
+.c0_9{animation-name:k0_9}@keyframes k0_9{0%,6.99%{opacity:0}7.00%,97%{opacity:1}100%{opacity:0}}
+.c0_10{animation-name:k0_10}@keyframes k0_10{0%,7.36%{opacity:0}7.37%,97%{opacity:1}100%{opacity:0}}
+.c0_11{animation-name:k0_11}@keyframes k0_11{0%,7.73%{opacity:0}7.74%,97%{opacity:1}100%{opacity:0}}
+.c0_12{animation-name:k0_12}@keyframes k0_12{0%,8.09%{opacity:0}8.10%,97%{opacity:1}100%{opacity:0}}
+.c0_13{animation-name:k0_13}@keyframes k0_13{0%,8.46%{opacity:0}8.47%,97%{opacity:1}100%{opacity:0}}
+.c0_14{animation-name:k0_14}@keyframes k0_14{0%,8.83%{opacity:0}8.84%,97%{opacity:1}100%{opacity:0}}
+.c0_15{animation-name:k0_15}@keyframes k0_15{0%,9.20%{opacity:0}9.21%,97%{opacity:1}100%{opacity:0}}
+.c0_16{animation-name:k0_16}@keyframes k0_16{0%,9.56%{opacity:0}9.57%,97%{opacity:1}100%{opacity:0}}
+.r1{animation-name:k1}@keyframes k1{0%,13.00%{opacity:0}13.01%,97%{opacity:1}100%{opacity:0}}
+.r2{animation-name:k2}@keyframes k2{0%,13.43%{opacity:0}13.44%,97%{opacity:1}100%{opacity:0}}
+.r3{animation-name:k3}@keyframes k3{0%,13.86%{opacity:0}13.87%,97%{opacity:1}100%{opacity:0}}
+.r4{animation-name:k4}@keyframes k4{0%,14.04%{opacity:0}14.05%,97%{opacity:1}100%{opacity:0}}
+.r5{animation-name:k5}@keyframes k5{0%,14.47%{opacity:0}14.48%,97%{opacity:1}100%{opacity:0}}
+.r6{animation-name:k6}@keyframes k6{0%,14.90%{opacity:0}14.91%,97%{opacity:1}100%{opacity:0}}
+.r7{animation-name:k7}@keyframes k7{0%,15.33%{opacity:0}15.34%,97%{opacity:1}100%{opacity:0}}
+.r8{animation-name:k8}@keyframes k8{0%,15.76%{opacity:0}15.77%,97%{opacity:1}100%{opacity:0}}
+.r9{animation-name:k9}@keyframes k9{0%,16.19%{opacity:0}16.20%,97%{opacity:1}100%{opacity:0}}
+.r10{animation-name:k10}@keyframes k10{0%,16.62%{opacity:0}16.63%,97%{opacity:1}100%{opacity:0}}
+.r11{animation-name:k11}@keyframes k11{0%,17.04%{opacity:0}17.05%,97%{opacity:1}100%{opacity:0}}
+.r12{animation-name:k12}@keyframes k12{0%,17.47%{opacity:0}17.48%,97%{opacity:1}100%{opacity:0}}
+.r13{animation-name:k13}@keyframes k13{0%,17.90%{opacity:0}17.91%,97%{opacity:1}100%{opacity:0}}
+.r14{animation-name:k14}@keyframes k14{0%,18.09%{opacity:0}18.10%,97%{opacity:1}100%{opacity:0}}
+.r15{animation-name:k15}@keyframes k15{0%,18.52%{opacity:0}18.53%,97%{opacity:1}100%{opacity:0}}
+.r16{animation-name:k16}@keyframes k16{0%,25.87%{opacity:0}25.88%,97%{opacity:1}100%{opacity:0}}
+.c16_0{animation-name:k16_0}@keyframes k16_0{0%,25.87%{opacity:0}25.88%,97%{opacity:1}100%{opacity:0}}
+.c16_1{animation-name:k16_1}@keyframes k16_1{0%,26.24%{opacity:0}26.25%,97%{opacity:1}100%{opacity:0}}
+.c16_2{animation-name:k16_2}@keyframes k16_2{0%,26.61%{opacity:0}26.62%,97%{opacity:1}100%{opacity:0}}
+.c16_3{animation-name:k16_3}@keyframes k16_3{0%,26.98%{opacity:0}26.99%,97%{opacity:1}100%{opacity:0}}
+.c16_4{animation-name:k16_4}@keyframes k16_4{0%,27.35%{opacity:0}27.36%,97%{opacity:1}100%{opacity:0}}
+.c16_5{animation-name:k16_5}@keyframes k16_5{0%,27.71%{opacity:0}27.72%,97%{opacity:1}100%{opacity:0}}
+.c16_6{animation-name:k16_6}@keyframes k16_6{0%,28.08%{opacity:0}28.09%,97%{opacity:1}100%{opacity:0}}
+.c16_7{animation-name:k16_7}@keyframes k16_7{0%,28.45%{opacity:0}28.46%,97%{opacity:1}100%{opacity:0}}
+.c16_8{animation-name:k16_8}@keyframes k16_8{0%,28.82%{opacity:0}28.83%,97%{opacity:1}100%{opacity:0}}
+.c16_9{animation-name:k16_9}@keyframes k16_9{0%,29.18%{opacity:0}29.19%,97%{opacity:1}100%{opacity:0}}
+.c16_10{animation-name:k16_10}@keyframes k16_10{0%,29.55%{opacity:0}29.56%,97%{opacity:1}100%{opacity:0}}
+.c16_11{animation-name:k16_11}@keyframes k16_11{0%,29.92%{opacity:0}29.93%,97%{opacity:1}100%{opacity:0}}
+.c16_12{animation-name:k16_12}@keyframes k16_12{0%,30.29%{opacity:0}30.30%,97%{opacity:1}100%{opacity:0}}
+.c16_13{animation-name:k16_13}@keyframes k16_13{0%,30.66%{opacity:0}30.67%,97%{opacity:1}100%{opacity:0}}
+.c16_14{animation-name:k16_14}@keyframes k16_14{0%,31.02%{opacity:0}31.03%,97%{opacity:1}100%{opacity:0}}
+.c16_15{animation-name:k16_15}@keyframes k16_15{0%,31.39%{opacity:0}31.40%,97%{opacity:1}100%{opacity:0}}
+.c16_16{animation-name:k16_16}@keyframes k16_16{0%,31.76%{opacity:0}31.77%,97%{opacity:1}100%{opacity:0}}
+.r17{animation-name:k17}@keyframes k17{0%,35.19%{opacity:0}35.20%,97%{opacity:1}100%{opacity:0}}
+.r18{animation-name:k18}@keyframes k18{0%,35.62%{opacity:0}35.63%,97%{opacity:1}100%{opacity:0}}
+.r19{animation-name:k19}@keyframes k19{0%,36.05%{opacity:0}36.06%,97%{opacity:1}100%{opacity:0}}
+.r20{animation-name:k20}@keyframes k20{0%,36.48%{opacity:0}36.49%,97%{opacity:1}100%{opacity:0}}
+.r21{animation-name:k21}@keyframes k21{0%,36.91%{opacity:0}36.92%,97%{opacity:1}100%{opacity:0}}
+.r22{animation-name:k22}@keyframes k22{0%,37.34%{opacity:0}37.35%,97%{opacity:1}100%{opacity:0}}
+.r23{animation-name:k23}@keyframes k23{0%,37.77%{opacity:0}37.78%,97%{opacity:1}100%{opacity:0}}
+.r24{animation-name:k24}@keyframes k24{0%,38.20%{opacity:0}38.21%,97%{opacity:1}100%{opacity:0}}
+.r25{animation-name:k25}@keyframes k25{0%,45.55%{opacity:0}45.56%,97%{opacity:1}100%{opacity:0}}
+.r26{animation-name:k26}@keyframes k26{0%,54.14%{opacity:0}54.15%,97%{opacity:1}100%{opacity:0}}
+.r27{animation-name:k27}@keyframes k27{0%,54.57%{opacity:0}54.58%,97%{opacity:1}100%{opacity:0}}
+.r28{animation-name:k28}@keyframes k28{0%,55.00%{opacity:0}55.01%,97%{opacity:1}100%{opacity:0}}
+.r29{animation-name:k29}@keyframes k29{0%,55.43%{opacity:0}55.44%,97%{opacity:1}100%{opacity:0}}
+.r30{animation-name:k30}@keyframes k30{0%,55.86%{opacity:0}55.87%,97%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a{animation:none;opacity:1}}
+</style>
+<rect width="875" height="688" rx="10" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="874" height="687" rx="10" fill="none" stroke="#30363d"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f57"/><circle cx="40" cy="18" r="6" fill="#febc2e"/><circle cx="60" cy="18" r="6" fill="#28c840"/>
+<text x="437.5" y="22" text-anchor="middle" fill="#9da7b3" style="font-size:12px">made-up demo data · real agenticdone output</text>
+<text x="20" y="52" class="a r0"><tspan fill="#3fb950">$</tspan> <tspan fill="#e6edf3" font-weight="bold"><tspan class="a c0_0">a</tspan><tspan class="a c0_1">g</tspan><tspan class="a c0_2">e</tspan><tspan class="a c0_3">n</tspan><tspan class="a c0_4">t</tspan><tspan class="a c0_5">i</tspan><tspan class="a c0_6">c</tspan><tspan class="a c0_7">d</tspan><tspan class="a c0_8">o</tspan><tspan class="a c0_9">n</tspan><tspan class="a c0_10">e</tspan><tspan class="a c0_11"> </tspan><tspan class="a c0_12">r</tspan><tspan class="a c0_13">u</tspan><tspan class="a c0_14">l</tspan><tspan class="a c0_15">e</tspan><tspan class="a c0_16">s</tspan></tspan></text>
+<text x="20" y="72" class="a r1"><tspan fill="#e6edf3">Your agents' most common slip in this project: code changed after the last passing run (2</tspan></text>
+<text x="20" y="92" class="a r2"><tspan fill="#e6edf3">times).</tspan></text>
+<text x="20" y="132" class="a r4"><tspan fill="#e6edf3">&lt;!-- agenticdone:rules start (managed by agenticdone; edit freely, `agenticdone rules --remove`</tspan></text>
+<text x="20" y="152" class="a r5"><tspan fill="#e6edf3">deletes it) --&gt;</tspan></text>
+<text x="20" y="172" class="a r6"><tspan fill="#e6edf3">## Before you say &quot;done&quot;</tspan></text>
+<text x="20" y="192" class="a r7"><tspan fill="#e6edf3">- After your last code change, run `npm test` and `npm run typecheck`, and read the result.</tspan></text>
+<text x="20" y="212" class="a r8"><tspan fill="#e6edf3">- Only say tests pass, or that the work is done, if that run passed after your final edit. If</tspan></text>
+<text x="20" y="232" class="a r9"><tspan fill="#e6edf3">  you could not run it, say so plainly.</tspan></text>
+<text x="20" y="252" class="a r10"><tspan fill="#e6edf3">- If you edit code after a passing run, run the checks again before you finish.</tspan></text>
+<text x="20" y="272" class="a r11"><tspan fill="#e6edf3">- Never edit, skip or delete tests to make them pass.</tspan></text>
+<text x="20" y="292" class="a r12"><tspan fill="#e6edf3">&lt;!-- agenticdone:rules end --&gt;</tspan></text>
+<text x="20" y="332" class="a r14"><tspan fill="#e6edf3">Nothing written yet. To add this to ~/code/practice-crm/CLAUDE.md:  agenticdone rules --write</tspan></text>
+<text x="20" y="372" class="a r16"><tspan fill="#3fb950">$</tspan> <tspan fill="#e6edf3" font-weight="bold"><tspan class="a c16_0">a</tspan><tspan class="a c16_1">g</tspan><tspan class="a c16_2">e</tspan><tspan class="a c16_3">n</tspan><tspan class="a c16_4">t</tspan><tspan class="a c16_5">i</tspan><tspan class="a c16_6">c</tspan><tspan class="a c16_7">d</tspan><tspan class="a c16_8">o</tspan><tspan class="a c16_9">n</tspan><tspan class="a c16_10">e</tspan><tspan class="a c16_11"> </tspan><tspan class="a c16_12">g</tspan><tspan class="a c16_13">u</tspan><tspan class="a c16_14">a</tspan><tspan class="a c16_15">r</tspan><tspan class="a c16_16">d</tspan></tspan></text>
+<text x="20" y="392" class="a r17"><tspan fill="#e6edf3">agenticdone guard is on (mode: nudge).</tspan></text>
+<text x="20" y="412" class="a r18"><tspan fill="#e6edf3">When Claude Code says &quot;done&quot; or &quot;tests pass&quot; without a passing run after its last change, it is</tspan></text>
+<text x="20" y="432" class="a r19"><tspan fill="#e6edf3">sent back once to run the checks.</tspan></text>
+<text x="20" y="452" class="a r20"><tspan fill="#e6edf3">It never runs your tests itself, and if anything goes wrong inside the guard, Claude Code simply</tspan></text>
+<text x="20" y="472" class="a r21"><tspan fill="#e6edf3">finishes as normal.</tspan></text>
+<text x="20" y="492" class="a r22"><tspan fill="#e6edf3">Settings file: ~/.claude/settings.json</tspan></text>
+<text x="20" y="512" class="a r23"><tspan fill="#e6edf3">Check it:  agenticdone guard --status     Turn it off:  agenticdone guard --remove</tspan></text>
+<text x="20" y="552" class="a r25" fill="#9da7b3" font-style="italic"># Later, an agent edits src/owner.ts after its last test run, then says &quot;Fixed! All 48 tests pass.&quot;</text>
+<text x="20" y="572" class="a r26"><tspan fill="#e3b341">agenticdone → agent:</tspan></text>
+<text x="20" y="592" class="a r27"><tspan fill="#e6edf3">  you said that the tests pass, but src/owner.ts changed after the last passing</tspan></text>
+<text x="20" y="612" class="a r28"><tspan fill="#e6edf3">  `npm test`. Run `npm test` now and report the real result. If you cannot run it,</tspan></text>
+<text x="20" y="632" class="a r29"><tspan fill="#e6edf3">  say so instead of claiming success. Do not change or skip tests to make them pass.</tspan></text>
+</svg>

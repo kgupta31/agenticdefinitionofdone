@@ -1,0 +1,18 @@
+# Dependabot opens a pull request when a dependency has a new version or a known security fix.
+# The tests then run on that PR, so you can see whether the update breaks anything.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        patterns: ['*']
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
