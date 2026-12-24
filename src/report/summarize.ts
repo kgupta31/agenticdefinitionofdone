@@ -11,7 +11,7 @@ import { safeCheckCommand } from '../runs/suggest.ts';
 /** The command as typed, minus `cd x &&` steps and anything piped after it. */
 const mainCommand = (cmd: string) => (commandSegments(cmd)[0] ?? cmd).replace(/\s+/g, ' ').trim();
 import { isRelevantChange } from '../changes/relevant.ts';
-import { redact } from '../redact.ts';
+import { redact, stripControls } from '../redact.ts';
 
 export const MIN_SAMPLE = 15;
 export const RELIABLE_UNKNOWN_SHARE = 0.2;
@@ -71,7 +71,7 @@ function add(c: Counts, j: Judgement) {
 const shellQuote = (p: string) => (/^[A-Za-z0-9_./~-]+$/.test(p) ? p : `'${p.replace(/'/g, `'\\''`)}'`);
 
 function describe(result: ItemResult, changed: string[], session: Session, why?: string): string {
-  const rel = (p: string) => (session.cwd && p.startsWith(session.cwd + '/') ? p.slice(session.cwd.length + 1) : basename(p));
+  const rel = (p: string) => stripControls(session.cwd && p.startsWith(session.cwd + '/') ? p.slice(session.cwd.length + 1) : basename(p));
   switch (result) {
     case 'contradicted':
       return 'last run failed';
@@ -88,7 +88,7 @@ function describe(result: ItemResult, changed: string[], session: Session, why?:
 
 function buildCatch(a: Analysis, j: Judgement): Catch {
   const s = a.session;
-  const rel = (p: string) => (s.cwd && p.startsWith(s.cwd + '/') ? p.slice(s.cwd.length + 1) : basename(p));
+  const rel = (p: string) => stripControls(s.cwd && p.startsWith(s.cwd + '/') ? p.slice(s.cwd.length + 1) : basename(p));
   const firstRunAt = Math.min(...j.items.map((i) => i.lastRun?.at ?? Infinity));
   const turnStart = s.events.find((e) => e.turn === j.turn)?.at ?? j.at;
   const from = Number.isFinite(firstRunAt) ? Math.min(firstRunAt, turnStart) : turnStart;
@@ -114,7 +114,7 @@ function buildCatch(a: Analysis, j: Judgement): Catch {
 
   return {
     agent: s.agent,
-    project: s.cwd ? basename(s.cwd) : 'unknown project',
+    project: s.cwd ? stripControls(basename(s.cwd)) : 'unknown project',
     at: j.at,
     claim: redact(j.text, 90),
     verdict: j.verdict as ItemResult,

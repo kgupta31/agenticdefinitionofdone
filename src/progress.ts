@@ -5,6 +5,7 @@
 // judge that. Pure: no file, process or network access.
 
 import type { ChecklistItem, ItemJudgement, Judgement, Session } from './model/events.ts';
+import { stripControls } from './redact.ts';
 import { judgeNow } from './verdict/engine.ts';
 import type { Classifier } from './verdict/engine.ts';
 import { isRelevantChange } from './changes/relevant.ts';
@@ -31,7 +32,7 @@ const list = (names: string[]) => (names.length <= 3 ? names.join(', ') : `${nam
 
 export function computeProgress(session: Session, checklist: ChecklistItem[] | null, judgements: Judgement[], classify?: Classifier, where?: string): Progress {
   const p = progressOf(session, checklist, judgements, classify);
-  return where ? { ...p, where } : p;
+  return where ? { ...p, where: stripControls(where) } : p;
 }
 
 function progressOf(session: Session, checklist: ChecklistItem[] | null, judgements: Judgement[], classify?: Classifier): Progress {

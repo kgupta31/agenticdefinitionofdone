@@ -2,6 +2,7 @@
 // already runs. `--write` saves it, `--refresh` re-learns the scan's own items, `--add` adds your own check.
 
 import { existsSync, readFileSync } from 'node:fs';
+import { stripControls } from '../redact.ts';
 import { basename, join, resolve } from 'node:path';
 import { buildProfile } from '../project/profile.ts';
 import { proposeChecklist } from '../project/checks.ts';
@@ -95,7 +96,7 @@ export function runInit(io: IO, flags: InitFlags, rest: string[] = []): number {
   const profile = buildProfile(root);
   const proposal = proposeAll(root, profile);
   const items = proposal.items;
-  const out: string[] = [`agenticdone init · project: ${basename(root)}`, ''];
+  const out: string[] = [`agenticdone init · project: ${stripControls(basename(root))}`, ''];
   if (!items.length) {
     out.push(
       `I could not find how this project runs its tests or typecheck.`,

@@ -14,8 +14,16 @@ const SECRET_PATTERNS: RegExp[] = [
   /\b(?:password|passwd|secret|token|api[_-]?key)\s*[=:]\s*["']?[^\s"']{6,}/gi,
 ];
 
+/** Control characters (including ESC, which starts terminal commands) never reach the screen. */
+export function stripControls(text: string): string {
+  return text.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
+}
+
+/** Longest stretch of one message that is examined; anything past it is cut before the pattern scan, so hostile input stays fast. */
+const MAX_SCAN = 8000;
+
 export function redact(text: string, max = 160): string {
-  let out = text;
+  let out = stripControls(text.length > MAX_SCAN ? text.slice(0, MAX_SCAN) : text);
   for (const re of SECRET_PATTERNS) out = out.replace(re, '[redacted]');
   out = out.replace(/\s+/g, ' ').trim();
   return out.length > max ? out.slice(0, max - 1).trimEnd() + '…' : out;

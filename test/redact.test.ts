@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { redact } from '../src/redact.ts';
 
@@ -37,4 +37,22 @@ test('caps length and collapses whitespace', () => {
 
 test('leaves ordinary text alone', () => {
   assert.equal(redact('All 42 tests pass.'), 'All 42 tests pass.');
+});
+
+describe('terminal safety', () => {
+  test('control characters, including ESC, never survive redaction', () => {
+    const out = redact('All done! \x1b[2J \x07 bell \u009b31m tests pass', 400);
+    assert.doesNotMatch(out, /[\u0000-\u001f\u007f-\u009f]/);
+    assert.match(out, /All done!/);
+    assert.match(out, /tests pass/);
+  });
+  test('a hostile huge message is scanned in bounded time', () => {
+    const start = Date.now();
+    redact('a://x:'.repeat(40_000), 160);
+    assert.ok(Date.now() - start < 500, 'redaction of a 240 KB message must stay fast');
+  });
+  test('stripControls removes escapes from names', async () => {
+    const { stripControls } = await import('../src/redact.ts');
+    assert.equal(stripControls('proj\x1b[31mX'), 'proj [31mX');
+  });
 });
