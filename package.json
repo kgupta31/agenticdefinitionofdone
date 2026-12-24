@@ -1,6 +1,6 @@
 {
   "name": "agenticdefinitionofdone",
-  "version": "0.1.0-dev",
+  "version": "0.1.0",
   "license": "MIT",
   "description": "Checks whether your AI coding agent's \"done\" is backed by evidence. Runs locally.",
   "type": "module",
