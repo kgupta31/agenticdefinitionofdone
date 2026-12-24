@@ -44,7 +44,7 @@ Learned from well-loved developer tools (ccusage, OpenHack, ripgrep, gh). These 
 requirements, not nice-to-haves:
 
 - **Install and first result in one line, under 30 seconds.** `npx agenticdone` once published; until
-  then `npm link` or `node dist/agenticdone.mjs`. No config, no questions on first run. `agenticdone demo`
+  then `npm link` or `node dist/agenticdone.mjs`. No config and no questions *before the first result*: the report always prints first. An optional, skippable offer to save a definition of done may follow it, once per project, at a terminal only. `agenticdone demo`
   shows the real report on made-up data before anyone points it at their own logs.
 - **README order:**
   1. one-sentence promise

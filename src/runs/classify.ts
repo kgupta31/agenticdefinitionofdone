@@ -184,7 +184,9 @@ export function classifyCommand(cmd: string): CommandInfo {
     // another command with `;` / `&`. `&&` keeps it: the chain stops on failure.
     const sep = seg.sepAfter;
     const next = segments[i + 1];
-    const masked = sep === '|' || sep === '||' || sep === '&' || (sep === ';' && !!next && next.text !== '');
+    // `set -o pipefail` makes a pipeline fail when any step fails, so a pipe no longer hides the status.
+    const pipeMasks = sep === '|' && !/\bpipefail\b/.test(cmd);
+    const masked = pipeMasks || sep === '||' || sep === '&' || (sep === ';' && !!next && next.text !== '');
     return { ...info, masked };
   }
   return NONE;
@@ -227,6 +229,8 @@ function mutatesFiles(t: string[], text: string, piped: boolean): boolean {
   if (base === 'cp' || base === 'mv') return !scratch(args[args.length - 1] ?? '');
   if (['patch', 'truncate'].includes(base)) return true;
   if (base === 'sed' && t.some((x) => x.startsWith('-i'))) return true;
+  // Creating a branch (`git checkout -b x`, `git switch -c x`) leaves every file as it was.
+  if (base === 'git' && (t[1] === 'checkout' || t[1] === 'switch') && t.slice(2).some((a) => ['-b', '-B', '-c', '-C', '--orphan', '--create'].includes(a))) return false;
   if (base === 'git' && MUTATING_GIT.has(t[1] ?? '')) return true;
   return INTERPRETERS.test(base) && (t[1] === '-' || t[1] === '-c' || t[1] === '-e' || /<</.test(text));
 }
@@ -350,6 +354,22 @@ export function outcomeFromOutput(raw: string, fallback: Outcome, check?: CheckK
   for (const re of FAIL_PATTERNS) if (re.test(text)) return { result: 'fail', source: 'summary' };
   for (const re of PASS_PATTERNS) if (re.test(text)) return { result: 'pass', source: 'summary' };
   return fallback;
+}
+
+/**
+ * Some commands print their own exit status on purpose: `npm test; echo "exit: $?"`, or
+ * `npm test | tail; echo "exit: ${PIPESTATUS[0]}"`. When that is visible it settles a result the
+ * pipe or the `;` would otherwise hide. A bare `$?` after a pipe is the LAST step's status (tail's),
+ * so it is trusted only when there is no pipe, or the command reads PIPESTATUS.
+ */
+export function printedExit(cmd: string, output: string): Outcome | null {
+  const usesPipestatus = /PIPESTATUS/.test(cmd);
+  const hasPipe = splitSegments(cmd).some((s) => s.sepAfter === '|');
+  if (!usesPipestatus && !(/\$\?/.test(cmd) && !hasPipe)) return null;
+  let found: string | undefined;
+  for (const m of output.replace(ANSI, '').matchAll(/^[ \t]*(?:exit(?:[ _-]?(?:code|status))?|status|rc|returncode)[ \t]*[:=][ \t]*(\d{1,3})[ \t]*$/gim)) found = m[1];
+  if (found === undefined) return null;
+  return Number(found) === 0 ? { result: 'pass', source: 'printed' } : { result: 'fail', source: 'printed' };
 }
 
 /** The typecheck tool a command runs directly (tsc, mypy, pyright), if any: its output has its own format. */

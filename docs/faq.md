@@ -9,6 +9,18 @@ says plainly that this checks today's code, not the code at the time of the clai
 **Which agents does it support?**
 Claude Code and Codex for the report. The live guard is installed for Claude Code; the Codex handler is experimental and not yet verified in a live session.
 
+**Why did it ask me to save a definition?**
+After your first report in a project, at a terminal only, agenticdone offers to save what it learned as
+`.agenticdone.json`, so you can see and edit what "done" means. The report always prints first, so you
+never have to answer to get a result. Answer `N` (or press Enter) and it will not ask again for that project;
+you can set it up any time with `agenticdone init`. It never asks in scripts, in CI, or with `--json`,
+`--counts`, `--project`, `--path` or `--no-input`; in those cases it prints one line pointing to `agenticdone init`.
+
+**Why is a check listed but not counted?**
+Its `when` did not match: no file it names changed in that session, so the check was not needed. It is left
+out of the verdict and the status bar's percentage. `agenticdone --all` lists it as
+"Not needed (no matching change)". See [rules tied to files](definition-of-done.md#rules-tied-to-files-when).
+
 **Where does it look?**
 `~/.claude/projects/` and `~/.codex/sessions/`, the last 30 days by default. Use `--days N` to look
 further back and `--path DIR` for logs kept somewhere else.

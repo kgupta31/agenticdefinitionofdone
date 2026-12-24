@@ -2,7 +2,7 @@
 // The format is not a public API; every quirk is handled here and nowhere else.
 
 import type { Event, Outcome, Session } from '../model/events.ts';
-import { classifyCommand, mayRunTests, outcomeFromOutput, typecheckTool } from '../runs/classify.ts';
+import { classifyCommand, mayRunTests, outcomeFromOutput, printedExit, typecheckTool } from '../runs/classify.ts';
 
 type Pending = { name: string; input: Record<string, unknown>; at: number; turn: number };
 type Msg = { texts: string[]; stopReason: string | null; at: number; turn: number; model?: string; order: number; sidechain: boolean };
@@ -136,20 +136,26 @@ export function readClaudeCode(lines: Iterable<string>, file: string): Session {
           fallback = { result: 'pass', source: 'flag' };
         }
         const output = `${tur ? str(tur.stdout) ?? '' : ''}\n${text}`;
-        const outcome =
+        const parsed =
           fallback.result === 'unknown' && fallback.source === 'none'
             ? fallback
             : outcomeFromOutput(output, fallback, classifyCommand(command).check ?? undefined, typecheckTool(command));
-        ordered.push({
-          order,
-          ev: { kind: 'run', at, turn: call.turn, command, cwd: session.cwd, outcome, ...(outcome.source === 'summary' && mayRunTests(command) ? { outputLooksLikeTest: true } : {}) },
-        });
+        // A runner summary wins; otherwise an exit status the command printed itself settles it.
+        const outcome = parsed.source === 'summary' || fallback.source === 'none' ? parsed : (printedExit(command, output) ?? parsed);
+        // Files this command changed are recorded BEFORE its run. A command that edits and then checks
+        // ("format && npm test") is the common case, and the check saw the edited files. A command that
+        // checks and then edits is "mixed" and the verdict engine already refuses to judge it, so
+        // putting the changes first never turns a real stale into a pass.
         const diff = tur && isObj(tur.bashEditDiff) ? tur.bashEditDiff : undefined;
         if (diff) {
           for (const p of [...pathsOf(diff.changedFiles), ...pathsOf(diff.createdFiles), ...pathsOf(diff.deletedFiles)]) {
             ordered.push({ order, ev: { kind: 'change', at, turn: call.turn, path: p, netEffect: true, source: 'shell_record' } });
           }
         }
+        ordered.push({
+          order,
+          ev: { kind: 'run', at, turn: call.turn, command, cwd: session.cwd, outcome, ...(outcome.source === 'summary' && mayRunTests(command) ? { outputLooksLikeTest: true } : {}) },
+        });
         continue;
       }
       if (isError) continue; // a failed edit changed nothing

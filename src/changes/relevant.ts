@@ -9,7 +9,8 @@ const IGNORED_FILES = [
   /\.snap$/,
 ];
 
-const IGNORED_DIRS = /(^|\/)(docs|node_modules|dist|build|out|coverage|\.next|\.nuxt|\.turbo|\.cache|target|__pycache__|\.pytest_cache|\.mypy_cache|__snapshots__|\.git)\//;
+// CI, editor and git housekeeping files configure how checks are run elsewhere; they are not code under test.
+const IGNORED_DIRS = /(^|\/)(\.github|\.gitlab|\.circleci|\.husky|\.vscode|\.idea|docs|node_modules|dist|build|out|coverage|\.next|\.nuxt|\.turbo|\.cache|target|__pycache__|\.pytest_cache|\.mypy_cache|__snapshots__|\.git)\//;
 
 // Scratch locations: never part of a project, unless the project itself lives there.
 const SCRATCH = /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\/private\/var\/folders\/)/;

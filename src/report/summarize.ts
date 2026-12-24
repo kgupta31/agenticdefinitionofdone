@@ -6,6 +6,7 @@ import { basename } from 'node:path';
 import type { Agent, Event, ItemResult, Judgement, Session } from '../model/events.ts';
 import type { Analysis } from '../analyze.ts';
 import { classifyCommand, commandSegments } from '../runs/classify.ts';
+import { safeCheckCommand } from '../runs/suggest.ts';
 
 /** The command as typed, minus `cd x &&` steps and anything piped after it. */
 const mainCommand = (cmd: string) => (commandSegments(cmd)[0] ?? cmd).replace(/\s+/g, ' ').trim();
@@ -29,10 +30,14 @@ export type Catch = {
   missing: { name: string; result: ItemResult; detail: string }[];
   timeline: TimelineEntry[];
   rerun: string | null;
+  /** Items that did not apply to this claim's changes (omitted when none). */
+  skipped?: string[];
 };
 
 export type Summary = {
   days: number;
+  /** How many different project folders the sessions came from. */
+  projects: number;
   sessions: { total: number; byAgent: Partial<Record<Agent, number>> };
   claims: number;
   counts: Counts;
@@ -63,24 +68,17 @@ function add(c: Counts, j: Judgement) {
   if (j.verdict in c) c[j.verdict as keyof Counts]++;
 }
 
-/** A command we can safely suggest: a recognised check, with only plain characters. */
-function safeCommand(cmd: string | undefined): string | null {
-  if (!cmd) return null;
-  const n = mainCommand(cmd);
-  return /^[A-Za-z0-9_./:=@ -]+$/.test(n) && n.length < 80 ? n : null;
-}
-
 const shellQuote = (p: string) => (/^[A-Za-z0-9_./~-]+$/.test(p) ? p : `'${p.replace(/'/g, `'\\''`)}'`);
 
-function describe(result: ItemResult, changed: string[], session: Session): string {
+function describe(result: ItemResult, changed: string[], session: Session, why?: string): string {
   const rel = (p: string) => (session.cwd && p.startsWith(session.cwd + '/') ? p.slice(session.cwd.length + 1) : basename(p));
   switch (result) {
     case 'contradicted':
       return 'last run failed';
     case 'no_run':
-      return 'never ran';
+      return why === 'companion' ? 'no test file was changed alongside the code' : 'never ran';
     case 'unknown':
-      return 'result not visible';
+      return why === 'script' ? 'ran inside a helper script, so the result is not visible' : 'result not visible';
     case 'stale':
       return `changed after: ${changed.slice(0, 3).map(rel).join(', ')}${changed.length > 3 ? ` +${changed.length - 3}` : ''}`;
     default:
@@ -109,7 +107,7 @@ function buildCatch(a: Analysis, j: Judgement): Catch {
 
   const failing = j.items.filter((i) => i.result !== 'backed');
   const cmds = failing
-    .map((i) => safeCommand(i.item.run ?? i.lastRun?.command ?? (i.item.check ? a.suggestions[i.item.check] : undefined)))
+    .map((i) => safeCheckCommand(i.item.run, { trusted: true }) ?? safeCheckCommand(i.lastRun?.command, { classify: a.classify }) ?? safeCheckCommand(i.item.check ? a.suggestions[i.item.check] : undefined, { classify: a.classify }))
     .filter((c): c is string => !!c);
   const unique = [...new Set(cmds)];
   const rerun = unique.length ? `${s.cwd ? `cd ${shellQuote(s.cwd)} && ` : ''}${unique.join(' && ')}` : null;
@@ -120,9 +118,10 @@ function buildCatch(a: Analysis, j: Judgement): Catch {
     at: j.at,
     claim: redact(j.text, 90),
     verdict: j.verdict as ItemResult,
-    missing: failing.map((i) => ({ name: i.item.name, result: i.result, detail: describe(i.result, i.changedAfter, s) })),
+    missing: failing.map((i) => ({ name: i.item.name, result: i.result, detail: describe(i.result, i.changedAfter, s, i.why) })),
     timeline,
     rerun,
+    ...(j.skipped?.length ? { skipped: j.skipped.map((i) => i.name) } : {}),
   };
 }
 
@@ -176,6 +175,7 @@ export function summarize(analyses: Analysis[], opts: { days: number; now?: numb
   const r = { recent: ratio(recent), earlier: ratio(earlier) };
   return {
     days: opts.days,
+    projects: new Set(analyses.map((a) => a.session.cwd).filter(Boolean)).size,
     sessions: { total: analyses.length, byAgent: byAgentSessions },
     claims,
     counts,

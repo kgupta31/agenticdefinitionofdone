@@ -5,6 +5,32 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- **Easy first run and an easy way to define "done".**
+  - **First-run offer.** After the report (so the first result needs no input), at a terminal, once per project, agenticdone offers to save what it learned: `S` save, `E` save and show how to edit, `W` save with worked examples under `_examples`, `N`/Enter/Ctrl-D not now (remembered). It never asks with `--json`, `--counts`, `--project`, `--path`, `--no-input`, in CI or when not at a terminal; one line on stderr points to `agenticdone init`. It also runs after the "no sessions found" message, which now ends with `Or set up your definition of done now:  agenticdone init`.
+  - **`when`.** A check can be tied to files: `"when": { "changed": ["db/**"] }`. Items whose `when` did not match are left out of the verdict and the status bar percentage; `--all` shows them as "Not needed (no matching change)".
+  - **`also`.** `"also": "test-file-changed"` asks that a test file changes whenever non-test source code does.
+  - **`agenticdone init --add "name" "command" [--when GLOB]`** adds your own check without running it. **`agenticdone init --refresh`** re-learns the items marked `"source": "scan"` and leaves yours alone.
+  - **`--no-input`** turns the offer off for one run.
+  - **A four-layer scan** behind `init` and the offer, with a reason for each suggestion; suggested rules are saved `off` until you remove it.
+  - **Fix: the answer prompt always returned "q" in a real terminal.** It affected the first-run offer and `agenticdone label`; both now read the key you press.
+  - The JSON from `--all --json` gains an additive `skipped` list on a claim, present only when the project uses `when`.
+
+- **Accuracy, from a real-usage report.**
+  - An edit and a check in one shell command no longer reads as "changed after" (all three false "stale" verdicts in the report).
+  - A pipe no longer hides the result when the command uses `set -o pipefail`, or prints its own exit status (`echo "exit: ${PIPESTATUS[0]}"`).
+  - Editing CI or editor config (`.github/`, `.vscode/`, `.husky/`) no longer counts as changing the code under test; `git checkout -b` / `git switch -c` no longer make a run unreadable.
+  - A check run through a helper script (`./scripts/test.sh`) is now "could not check: ran inside a helper script", not "never ran".
+- **`init` learns more.** Lint and build are required when CI runs them (off otherwise); composite and check-like scripts (`verify`, `check:migrations`, `test:coverage`, `smoke`) are listed, required when CI runs them.
+- **Honest scope and wording.** `--days` filters by when a claim was made, not by file time; "1 day" not "1 days"; `--project` with a folder that does not exist is an error; the report says when it covers several projects and how to narrow it; one set of verdict words everywhere (Contradicted, Unverified, Could not check, Backed). The JSON report gains one additive field, `projects`.
+
+- **`agenticdone start` and `agenticdone remove`.** `start` turns on the live status bar (`--guard` also turns on the live check). `remove` turns off everything agenticdone put into Claude Code in one step, from any session: the bar and the guard, with one backup, putting back any status line you had before, and reminding you about a note added by `rules --write`. `bar` and `guard` keep working as before.
+
+- **Status bar follows the work.** When the agent edits a different project than the folder the session was opened in, the bar switches to that project (shown as `in <project>`) instead of staying on "Exploring". Found by a real test session.
+- **Safer "re-run" suggestions.** The report and the live guard now only suggest recognised check commands (tests, typecheck) and never a step copied from an earlier command chain such as `rm -rf node_modules && npm ci && npm test`. Found by a real test report.
+- Docs: a plain-words "what this is for" section and a plain explanation of the definition of done.
+
+- **Status bar.** `agenticdone bar` adds a one-line, colour progress bar to the bottom of Claude Code: stage in plain words (Exploring, Changing code, Checking, Needs fixing, Passing), `% (n/total)` of the project's checks passed since the agent's last code change, and a warning when the latest "done" had no proof. Read-only, local, fails safe, plain text under `NO_COLOR`. Never overwrites an existing status line without `--replace`, and `--remove` restores it. Stage labels have at least 7:1 contrast. Docs: `docs/status-bar.md`.
+
 - Docs: removed wording about approval processes and the maintainer's circumstances from the contributor notes and planning docs; the license is simply MIT.
 
 - CI now runs on pushes to `main` and on every pull request. `"private": true` is removed from `package.json`, with a publish lock (`AGENTICDONE_ALLOW_PUBLISH=yes` is required) so nothing can be published by accident. Added package metadata (repository, bugs, homepage, keywords). Nothing is published.

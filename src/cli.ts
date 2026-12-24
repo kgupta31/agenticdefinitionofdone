@@ -1,7 +1,7 @@
 // Entry point: wire the real process into `main`.
 
 import { homedir } from 'node:os';
-import { createInterface } from 'node:readline';
+import { makeAsk } from './cli/ask.ts';
 import { main } from './cli/main.ts';
 import type { IO } from './cli/io.ts';
 
@@ -14,15 +14,7 @@ const io: IO = {
     for await (const c of process.stdin) chunks.push(c as Buffer);
     return Buffer.concat(chunks).toString('utf8');
   },
-  ask: (q) =>
-    new Promise((resolve) => {
-      const rl = createInterface({ input: process.stdin, output: process.stdout });
-      rl.question(q, (a) => {
-        rl.close();
-        resolve(a);
-      });
-      rl.on('close', () => resolve('q'));
-    }),
+  ask: makeAsk(process.stdin, process.stdout),
   env: process.env,
   home: process.env.AGENTICDONE_HOME ?? homedir(),
   cwd: process.cwd(),

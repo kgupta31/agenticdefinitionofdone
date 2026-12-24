@@ -2,7 +2,7 @@
 // Codex documents its transcript as "not a stable interface"; all format handling lives here.
 
 import type { Event, Outcome, Session } from '../model/events.ts';
-import { classifyCommand, mayRunTests, outcomeFromOutput, typecheckTool } from '../runs/classify.ts';
+import { classifyCommand, mayRunTests, outcomeFromOutput, printedExit, typecheckTool } from '../runs/classify.ts';
 
 type Run = Extract<Event, { kind: 'run' }>;
 
@@ -39,7 +39,8 @@ function parseOutput(output: string): { exit: number | null; running: number | n
 function outcomeOf(exit: number | null, text: string, command = ''): Outcome {
   const fallback: Outcome =
     exit === null ? { result: 'unknown', source: 'none', why: 'no exit code recorded' } : { result: exit === 0 ? 'pass' : 'fail', source: 'exit' };
-  return outcomeFromOutput(text, fallback, classifyCommand(command).check ?? undefined, typecheckTool(command));
+  const parsed = outcomeFromOutput(text, fallback, classifyCommand(command).check ?? undefined, typecheckTool(command));
+  return parsed.source === 'summary' || exit === null ? parsed : (printedExit(command, text) ?? parsed);
 }
 
 export function readCodex(lines: Iterable<string>, file: string): Session {

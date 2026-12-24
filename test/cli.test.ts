@@ -111,7 +111,7 @@ test('init: shows, writes, and never overwrites', async () => {
   const write = fakeIO('/nowhere', { cwd: root });
   assert.equal(await run(['init', '--write'], write.io), 0);
   const saved = JSON.parse(readFileSync(join(root, '.agenticdone.json'), 'utf8'));
-  assert.deepEqual(saved.done[0], { name: 'tests', run: 'npm test', check: 'test' });
+  assert.deepEqual(saved.done[0], { name: 'tests', run: 'npm test', check: 'test', source: 'scan' });
 
   const again = fakeIO('/nowhere', { cwd: root });
   assert.equal(await run(['init', '--write'], again.io), 1);

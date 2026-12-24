@@ -16,6 +16,21 @@ every time it said "done" or "tests pass" when no passing check backs it up.
 
 <sub>Real output from `agenticdone`, run on made-up demo sessions. Your own logs never leave your computer.</sub>
 
+## What this is for, in one minute
+
+You ask an AI coding agent to fix a bug. It works for a while, then says **"Done! All tests pass."**
+
+Can you trust that? You would have to check yourself that it really ran the tests, that they passed, and that
+it did not change more code afterwards. agenticdone does that check for you. It reads the log of what the
+agent actually did and tells you, for each "done", whether a passing test run *after its last code change*
+backs it up.
+
+- **You do not set anything up.** It works out what "done" means for your project (the tests and typecheck
+  your project already runs) by reading your project files.
+- **You only write a definition of done if it guessed wrong.** One command saves its guess to a small file
+  you can edit ([how](#what-done-means-in-your-project)).
+- **It only reads.** It never runs your code and nothing leaves your computer.
+
 ## The problem
 
 AI coding agents say "Done. All tests pass." in the same confident voice whether they ran the tests or
@@ -53,7 +68,7 @@ agenticdone demo    # see the report on made-up sessions first
 agenticdone         # then check your own last 30 days
 ```
 
-No setup, no accounts, no questions. It reads Claude Code and Codex logs from their usual places
+No setup and no accounts. The report prints before anything is asked. It reads Claude Code and Codex logs from their usual places
 (`~/.claude/projects`, `~/.codex/sessions`) and prints a report in a few seconds.
 
 > agenticdone is private and not on npm yet. When it is, this becomes `npx agenticdefinitionofdone`.
@@ -98,7 +113,60 @@ agenticdone guard          # live, in Claude Code: when the agent claims "done" 
 
 After you install either one, `agenticdone` shows a **before/after** line, so you can see whether it worked.
 
+## Stay in the loop while the agent works
+
+```bash
+agenticdone start          # turn it on (then restart Claude Code)
+agenticdone remove         # turn it off again, any time, from any session
+```
+
+<p align="center">
+  <img src="docs/assets/demo-bar.svg" alt="The agenticdone status bar in five stages: exploring, changing code with no checks run, checking with 2 of 3 checks passed, needs fixing after a failed check and an unproven done claim, and passing with all checks green." width="820">
+</p>
+
+It shows the stage in plain words and how many of your project's checks have passed since the agent's last
+code change. It is not "how finished is the feature": that is still your call. See [the status bar](docs/status-bar.md).
+
 ## What "done" means in your project
+
+**In plain words:** you do not have to type your definition of done. agenticdone looks at your project and
+works out which checks "done" should include (usually your tests and your typecheck). Then, every time the
+agent says it is done, it looks in the session log and asks one question for each of those checks:
+**did it run, and did it pass, *after* the agent's last code change?** If yes, the "done" is backed. If
+not, you see exactly which check is missing or out of date.
+
+Making it yours takes three steps. You can stop after any of them.
+
+1. **Run `agenticdone`.** The report prints first. Then, at a terminal, it shows what it learned and
+   offers to save it as `.agenticdone.json`: press `S` to save, `E` to save and see how to edit it, `W`
+   to save with worked examples, or `N` (or Enter) for not now. It asks once per project and never in
+   scripts. You can do the same later with `agenticdone init --write`.
+2. **Add a check of your own** with one command (put the command in quotes; agenticdone saves it and
+   never runs it):
+
+   ```bash
+   agenticdone init --add "checkout smoke" "npm run smoke:checkout"
+   ```
+
+3. **Tie a check to the files it matters for.** Open `.agenticdone.json` and add `when`. The check is then
+   only needed when a matching file changed:
+
+   ```json
+   {
+     "done": [
+       { "name": "tests", "run": "npm test" },
+       { "name": "migrations", "run": "npm run check:migrations", "when": { "changed": ["db/**"] } },
+       { "name": "tests accompany code", "also": "test-file-changed", "when": { "changed": ["src/**"] } }
+     ]
+   }
+   ```
+
+   The last line means: if code under `src/` changed, a test file must have changed too.
+
+Other edits: add `"off": true` to ignore a check, or delete the file to go back to automatic. The full
+guide, with every field, is in [definition of done](docs/definition-of-done.md).
+
+The details of how it learns:
 
 agenticdone does not assume `npm test`. It learns your project's own commands by **reading** its files,
 never running them: `package.json` scripts of any name (including workspaces), `Makefile`,
@@ -108,7 +176,7 @@ for GitHub Actions, GitLab and CircleCI. What your CI runs is what "done" means 
 To see it, or write it down so you can change it:
 
 ```bash
-agenticdone init           # show what agenticdone learned
+agenticdone init           # show what agenticdone learned, with the reason for each check
 agenticdone init --write   # save it as .agenticdone.json (never overwrites)
 ```
 
@@ -159,11 +227,14 @@ The full walkthrough is in [How it works](docs/how-it-works.md).
 
 | Command | What it does |
 |---|---|
-| `agenticdone` | Report on the last 30 days. `--days N`, `--agent claude\|codex`, `--project PATH`, `--path DIR`, `--all`, `--json`, `--counts` |
+| `agenticdone` | Report on the last 30 days. `--days N`, `--agent claude\|codex`, `--project PATH`, `--path DIR`, `--all`, `--json`, `--counts`, `--no-input` |
 | `agenticdone demo` | The same report on made-up sessions |
-| `agenticdone init` | Show (or `--write`) this project's definition of done |
+| `agenticdone init` | Show (or `--write`) this project's definition of done; `--add "name" "command"` adds your own check; `--refresh` re-learns |
 | `agenticdone rules` | A paragraph for your agent's instructions (`--write`, `--remove`, `--file`) |
 | `agenticdone guard` | Live check in Claude Code (`--status`, `--remove`, `--mode warn`) |
+| `agenticdone start` | Turn on the live status bar in Claude Code (`--guard` also turns on the live check) |
+| `agenticdone remove` | Turn off everything agenticdone put into Claude Code, in one step, from any session |
+| `agenticdone bar` | A live progress line at the bottom of Claude Code (`--status`, `--remove`, `--replace`) |
 | `agenticdone label` | Mark verdicts right or wrong to measure accuracy (`--summary`) |
 
 Exit codes: `0` ok · `1` refused (for example, the file already exists) · `2` bad arguments ·
@@ -190,6 +261,7 @@ More in the [FAQ](docs/faq.md).
 - [How it works](docs/how-it-works.md): the pipeline, with diagrams
 - [Definition of done](docs/definition-of-done.md): what counts, and how to change it
 - [The live guard](docs/guard.md): what it does in Claude Code and how to undo it
+- [The status bar](docs/status-bar.md): a live progress line at the bottom of Claude Code
 - [FAQ and limits](docs/faq.md)
 - [Privacy](docs/privacy.md)
 - [Releasing](docs/releasing.md): how a version is cut, and the checklist before going public

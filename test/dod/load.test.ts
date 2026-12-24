@@ -58,3 +58,24 @@ test('parseConfig explains each mistake', () => {
   assert.throws(() => parseConfig('{"done":[{"name":"x"}]}'), /needs a "run" command/);
   assert.throws(() => parseConfig('{"done":[{"name":"x","check":"lint"}]}'), /"check" must be "test" or "typecheck"/);
 });
+
+test('a file over 1 MB is refused before it is read, and more than 200 items is refused', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadChecklist, parseConfig, CONFIG_FILE } = await import('../../src/dod/load.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'agenticdone-size-'));
+  try {
+    writeFileSync(join(dir, CONFIG_FILE), JSON.stringify({ done: [{ name: 'tests', run: 'npm test' }], pad: 'x'.repeat(1_100_000) }));
+    const profile = { ciChecks: new Set(['test']), localChecks: new Set(), ciRuns: [], sources: [] } as never;
+    const r = loadChecklist(dir, profile);
+    assert.notEqual(r.source, 'file');
+    assert.match(r.warning ?? '', /too big to be a definition of done/);
+    assert.equal(r.items?.[0]?.check, 'test', 'falls back to the learned definition');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  const many = { done: Array.from({ length: 201 }, (_, i) => ({ name: `c${i}`, run: 'make ok' })) };
+  assert.throws(() => parseConfig(JSON.stringify(many)), /201 items; 200 is the most/);
+  assert.equal(parseConfig(JSON.stringify({ done: many.done.slice(0, 200) })).length, 200);
+});

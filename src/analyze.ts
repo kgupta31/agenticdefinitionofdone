@@ -7,6 +7,7 @@ import type { Profile } from './project/profile.ts';
 import { loadChecklist } from './dod/load.ts';
 import type { Checklist } from './dod/load.ts';
 import { judgeSession, quietUnverifiedTurns } from './verdict/engine.ts';
+import type { Classifier } from './verdict/engine.ts';
 
 export type Analysis = {
   session: Session;
@@ -15,6 +16,8 @@ export type Analysis = {
   checklist: Checklist;
   /** The project's own command for each check kind, to suggest when a check never ran. */
   suggestions: Partial<Record<CheckKind, string>>;
+  /** The project-aware command classifier used for these verdicts (the status bar reuses it). */
+  classify: Classifier;
 };
 
 /** Pick the simplest command the project defines for each kind (shortest wins: `npm test` over `npm run test:all`). */
@@ -51,5 +54,6 @@ export function analyzeSession(session: Session, projects = new ProjectCache()):
     quietTurns: quietUnverifiedTurns(session, classify),
     checklist,
     suggestions: suggestCommands(profile),
+    classify,
   };
 }

@@ -26,7 +26,7 @@ agenticdone has **no runtime dependencies**, so there is no third-party code tha
 |---|---|
 | `~/.claude/projects/**/*.jsonl` and `~/.codex/sessions/**/*.jsonl` | Every report, last 30 days by default |
 | Your project's files (`package.json`, `Makefile`, CI files, …) | To learn its commands. Read, never run. |
-| `~/.claude/settings.json` | Only by `agenticdone guard`, to add or remove its entry |
+| `~/.claude/settings.json` | Only by `agenticdone guard` and `agenticdone bar`, to add or remove their own entry |
 
 ## What gets written
 
@@ -35,9 +35,11 @@ agenticdone has **no runtime dependencies**, so there is no third-party code tha
 | `.agenticdone.json` | `agenticdone init --write` | Your definition of done |
 | `CLAUDE.md` / `AGENTS.md` | `agenticdone rules --write` | One paragraph between clear markers |
 | `~/.claude/settings.json` | `agenticdone guard` | One Stop hook entry (backup saved first) |
-| `~/.agenticdone/state.json` | `rules --write`, `guard` | When each was turned on |
+| `~/.claude/settings.json` | `agenticdone bar` | One `statusLine` entry (backup saved first; a status line you already had is kept and put back on `--remove`) |
+| `~/.agenticdone/state.json` | `rules --write`, `guard`, `bar` | When each was turned on |
 | `~/.agenticdone/guard.jsonl` | the guard | Time, verdict and mode when it steps in. No text. |
 | `~/.agenticdone/guard-errors.jsonl` | the guard | Short error messages if the guard fails |
+| `~/.agenticdone/bar-errors.jsonl` | the status bar | Short error messages if the bar fails |
 | `~/.agenticdone/labels.jsonl` | `agenticdone label` | Claim ids and your answers. No text. |
 
 To remove everything: `agenticdone rules --remove`, `agenticdone guard --remove`, then delete `~/.agenticdone/`.

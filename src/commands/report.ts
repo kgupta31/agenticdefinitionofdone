@@ -1,7 +1,7 @@
 // `agenticdone` (the history report): read past sessions, judge every claim, print the summary.
 
-import { realpathSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { existsSync, realpathSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
 import type { Agent } from '../model/events.ts';
 import { discoverFiles, loadSessions } from '../sessions/discover.ts';
 import { analyzeSession, ProjectCache } from '../analyze.ts';
@@ -13,6 +13,8 @@ import { EXIT } from '../cli/io.ts';
 import type { IO } from '../cli/io.ts';
 import { UsageError } from '../cli/args.ts';
 import { fixSince, readState } from '../state.ts';
+import { CONFIG_FILE } from '../dod/load.ts';
+import { projectRootOf } from '../sessions/live.ts';
 
 export type ReportFlags = { days?: number; agent?: string; project?: string; path?: string; json?: boolean; counts?: boolean; all?: boolean };
 
@@ -29,6 +31,7 @@ export function collect(io: IO, flags: ReportFlags): { analyses: Analysis[]; sea
   const { files, searched } = discoverFiles({ home: io.home, days, agent: agentFlag(flags.agent), path: flags.path ? resolve(io.cwd, flags.path) : undefined, now: io.now() });
   let { sessions } = loadSessions(files);
   if (flags.project) {
+    if (!existsSync(resolve(io.cwd, flags.project))) throw new UsageError(`--project: ${flags.project} does not exist. Give the folder of a project you worked on, for example:  agenticdone --project .`);
     const root = realPath(resolve(io.cwd, flags.project));
     sessions = sessions.filter((s) => {
       if (!s.cwd) return false;
@@ -37,7 +40,12 @@ export function collect(io: IO, flags: ReportFlags): { analyses: Analysis[]; sea
     });
   }
   const projects = new ProjectCache();
-  return { analyses: sessions.map((s) => analyzeSession(s, projects)), searched, found: files.length, days };
+  // The files are picked by when they were last written; a claim is only counted if it was made inside the window.
+  const cutoff = io.now() - days * 86_400_000;
+  const analyses = sessions
+    .map((s) => analyzeSession(s, projects))
+    .map((a) => ({ ...a, judgements: a.judgements.filter((j) => j.at >= cutoff) }));
+  return { analyses, searched, found: files.length, days };
 }
 
 export function runReport(io: IO, flags: ReportFlags): number {
@@ -46,11 +54,12 @@ export function runReport(io: IO, flags: ReportFlags): number {
   if (found === 0) {
     io.stderr(
       [
-        `agenticdone: no agent sessions found from the last ${days} days.`,
+        `agenticdone: no agent sessions found from the last ${days === 1 ? 'day' : `${days} days`}.`,
         `Looked in:`,
         ...searched.map((s) => `  ${s}`),
         `If your transcripts live somewhere else, point at them:  agenticdone --path /path/to/transcripts`,
         `Or look further back:  agenticdone --days 90`,
+        `Or set up your definition of done now:  agenticdone init`,
         '',
       ].join('\n'),
     );
@@ -61,7 +70,7 @@ export function runReport(io: IO, flags: ReportFlags): number {
   else if (flags.json) io.stdout(renderJson(summary, flags.all ? { claimsList: listClaims(analyses) } : {}));
   else {
     const color = useColor(io);
-    io.stdout(renderTerminal(summary, { color, home: io.home, all: flags.all ? listClaims(analyses) : undefined }));
+    io.stdout(renderTerminal(summary, { color, home: io.home, all: flags.all ? listClaims(analyses) : undefined, allProjects: !flags.project && !flags.path, hasDefinition: hasDefinitionHere(io) }));
   }
   return EXIT.ok;
 }
@@ -87,4 +96,10 @@ export function tidyPath(p: string, home: string): string {
   if (!home) return p;
   for (const h of new Set([home, realPath(home)])) if (p === h || p.startsWith(h + sep)) return '~' + p.slice(h.length);
   return p;
+}
+
+/** True when the project we are standing in already has a saved definition of done, so the report need not suggest writing one. */
+function hasDefinitionHere(io: IO): boolean {
+  const root = projectRootOf(join(io.cwd, '_'));
+  return !!root && existsSync(join(root, CONFIG_FILE));
 }

@@ -13,6 +13,8 @@ export type Profile = {
   commands: Map<string, CheckKind[]>;
   /** check kinds the project's CI runs: the project's own idea of "verified" */
   ciChecks: Set<CheckKind>;
+  /** every command step the project's CI runs, normalized: lets `init` see that CI also runs lint, build and the like */
+  ciRuns: string[];
   /** check kinds implied by project markers (go.mod, Cargo.toml, pytest config, test scripts) */
   localChecks: Set<CheckKind>;
   /** files that taught us something, relative to root */
@@ -219,7 +221,7 @@ function listFiles(root: string, dir: string, re: RegExp): string[] {
 }
 
 export function buildProfile(root: string): Profile {
-  const profile: Profile = { root, commands: new Map(), ciChecks: new Set(), localChecks: new Set(), sources: [], defined: [], packageManager: 'npm' };
+  const profile: Profile = { root, commands: new Map(), ciChecks: new Set(), ciRuns: [], localChecks: new Set(), sources: [], defined: [], packageManager: 'npm' };
   if (!existsSync(root)) return profile;
   const defs: Defs = new Map();
 
@@ -312,13 +314,14 @@ export function buildProfile(root: string): Profile {
     if (!text) continue;
     let learned = false;
     for (const cmd of ciCommands(text)) {
+      for (const seg of commandSegments(cmd)) profile.ciRuns.push(normalizeCommand(seg));
       const info = classify(cmd);
       for (const k of info.checks ?? (info.check ? [info.check] : [])) {
         profile.ciChecks.add(k);
         learned = true;
       }
     }
-    if (learned) profile.sources.push(file);
+    if (learned || profile.ciRuns.length) profile.sources.push(file);
   }
 
   // Local markers: the project clearly has tests or a typecheck even without CI.

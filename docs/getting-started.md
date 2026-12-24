@@ -77,6 +77,8 @@ Pick one, or both:
 ```bash
 agenticdone rules --write     # adds a short "before you say done" paragraph to CLAUDE.md / AGENTS.md
 agenticdone guard             # Claude Code only: sends the agent back once when it claims too early
+agenticdone start             # Claude Code only: a live progress line at the bottom, so you can follow along
+agenticdone remove            # turn off everything agenticdone put into Claude Code, any time
 ```
 
 Both are one command to undo (`agenticdone rules --remove`, `agenticdone guard --remove`). Once one is on,

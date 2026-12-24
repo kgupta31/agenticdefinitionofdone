@@ -7,6 +7,7 @@ import { detectClaim } from '../claims/detect.ts';
 import { classifyCommand, normalizeCommand, isMixed } from '../runs/classify.ts';
 import type { CommandInfo } from '../runs/classify.ts';
 import { isRelevantChange } from '../changes/relevant.ts';
+import { applies, judgeCompanion, relativeChanges } from './applies.ts';
 
 export type Classifier = (cmd: string) => CommandInfo;
 
@@ -18,6 +19,13 @@ function runCheck(run: Run, classify: Classifier) {
   const check = info.check ?? (run.outputLooksLikeTest ? ('test' as const) : null);
   const checks = info.checks ?? (check ? [check] : []);
   return { ...info, check, checks };
+}
+
+/** A run of a script whose name says it checks things: `./scripts/test.sh`, `bash ci/verify.sh`, `python tools/run_tests.py`. */
+export function isCheckScript(cmd: string): boolean {
+  const first = cmd.trim().split(/\s*(?:&&|\|\||;|\|)\s*/).find((s) => s && !/^(cd|export|set|echo|source|\.)\b/.test(s)) ?? '';
+  const m = first.match(/^(?:(?:bash|sh|zsh|python3?|node|ruby)\s+)?(\S*\.(?:sh|py|js|mjs|rb))\b/);
+  return !!m && /(test|spec|check|verify|ci)/i.test(m[1]!.split('/').pop()!) && !classifyCommand(first).check;
 }
 
 function matches(item: ChecklistItem, run: Run, classify: Classifier): boolean {
@@ -32,7 +40,7 @@ function matches(item: ChecklistItem, run: Run, classify: Classifier): boolean {
 function effectiveResult(run: Run, classify: Classifier): 'pass' | 'fail' | 'unknown' {
   const info = runCheck(run, classify);
   if (isMixed(run.command)) return 'unknown';
-  if (run.outcome.source !== 'summary' && (info.masked || info.watch)) return 'unknown';
+  if (run.outcome.source !== 'summary' && run.outcome.source !== 'printed' && (info.masked || info.watch)) return 'unknown';
   return run.outcome.result;
 }
 
@@ -44,6 +52,7 @@ function judgeItem(
   session: Session,
   classify: Classifier,
 ): ItemJudgement {
+  if (item.also) return judgeCompanion(item, relativeChanges(before, session.cwd), !!session.cwd);
   let lastIdx = -1;
   for (let i = before.length - 1; i >= 0; i--) {
     const e = before[i]!;
@@ -53,7 +62,16 @@ function judgeItem(
     }
   }
   // After compaction or a resumed session, an earlier run may simply be out of sight: don't guess.
-  if (lastIdx < 0) return { item, result: session.incompleteHistory ? 'unknown' : 'no_run', changedAfter: [] };
+  if (lastIdx < 0) {
+    if (session.incompleteHistory) return { item, result: 'unknown', changedAfter: [] };
+    // The agent may have run the checks through a helper script (./scripts/test.sh). "Never ran" would
+    // be a false accusation: all we can honestly say is that the inside of the script is not visible.
+    for (let i = before.length - 1; i >= 0; i--) {
+      const e = before[i]!;
+      if (e.kind === 'run' && isCheckScript(e.command)) return { item, result: 'unknown', lastRun: { at: e.at, command: e.command }, changedAfter: [], why: 'script' };
+    }
+    return { item, result: 'no_run', changedAfter: [] };
+  }
   const run = before[lastIdx] as Run;
   const lastRun = { at: run.at, command: run.command };
   const result = effectiveResult(run, classify);
@@ -68,6 +86,12 @@ function judgeItem(
     ),
   ];
   return { item, result: changedAfter.length ? 'stale' : 'backed', lastRun, changedAfter };
+}
+
+/** Where each checklist item stands right now, with no claim involved. Powers the status bar. */
+export function judgeNow(session: Session, items: ChecklistItem[], classify: Classifier = classifyCommand): ItemJudgement[] {
+  const rel = relativeChanges(session.events, session.cwd);
+  return items.filter((i) => applies(i, rel, !!session.cwd)).map((item) => judgeItem(item, session.events, session, classify));
 }
 
 export function judgeSession(
@@ -94,9 +118,13 @@ export function judgeSession(
       if (!checklist || checklist.length === 0) return out.push({ ...base, verdict: 'no_checklist', items: [] });
       items = checklist;
     }
-    const judged = items.map((item) => judgeItem(item, before, session, classify));
+    const rel = relativeChanges(before, session.cwd);
+    const active = items.filter((i) => applies(i, rel, !!session.cwd));
+    const skipped = items.filter((i) => !active.includes(i));
+    if (active.length === 0) return out.push({ ...base, verdict: 'not_judged', items: [], ...(skipped.length ? { skipped } : {}) });
+    const judged = active.map((item) => judgeItem(item, before, session, classify));
     const verdict = judged.map((j) => j.result).reduce(worse);
-    out.push({ ...base, verdict, items: judged });
+    out.push({ ...base, verdict, items: judged, ...(skipped.length ? { skipped } : {}) });
   });
   return out;
 }

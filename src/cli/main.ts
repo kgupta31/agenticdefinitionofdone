@@ -4,16 +4,19 @@ import { parseArgs, UsageError } from './args.ts';
 import { EXIT } from './io.ts';
 import type { IO } from './io.ts';
 import { runReport } from '../commands/report.ts';
+import { maybeFirstRun } from '../commands/firstrun.ts';
 import { runInit } from '../commands/init.ts';
 import { runDemo } from '../commands/demo.ts';
 import { runRules } from '../commands/rules.ts';
 import { runGuard, runGuardHook } from '../commands/guard.ts';
 import { runLabel } from '../commands/label.ts';
+import { runBar, runBarLine } from '../commands/bar.ts';
+import { runRemove, runStart } from '../commands/lifecycle.ts';
 
 declare const __AGENTICDONE_VERSION__: string;
 export const VERSION = typeof __AGENTICDONE_VERSION__ !== 'undefined' ? __AGENTICDONE_VERSION__ : '0.0.0-dev';
 
-const COMMANDS = ['report', 'demo', 'init', 'rules', 'guard', 'guard-hook', 'label', 'help'];
+const COMMANDS = ['report', 'demo', 'init', 'rules', 'guard', 'guard-hook', 'start', 'remove', 'bar', 'bar-line', 'label', 'help'];
 
 const SPEC = {
   days: 'number',
@@ -24,11 +27,17 @@ const SPEC = {
   counts: 'boolean',
   all: 'boolean',
   write: 'boolean',
+  add: 'boolean',
+  when: 'string',
+  refresh: 'boolean',
+  'no-input': 'boolean',
   dir: 'string',
   remove: 'boolean',
   file: 'string',
   status: 'boolean',
+  replace: 'boolean',
   mode: 'string',
+  guard: 'boolean',
   summary: 'boolean',
   sample: 'number',
   help: 'boolean',
@@ -47,6 +56,9 @@ Usage
   agenticdone init                 show (or --write) this project's definition of done, .agenticdone.json
   agenticdone rules                a short note for your agent's instructions file (--write to add it)
   agenticdone guard                catch unbacked "done" live in Claude Code (--status, --remove)
+  agenticdone start                turn on the live status bar in Claude Code (--guard also turns on the live check)
+  agenticdone remove               turn off everything agenticdone put into Claude Code, in one step
+  agenticdone bar                  a progress bar at the bottom of Claude Code: % of checks passed and the stage (--status, --remove)
   agenticdone label                mark verdicts right or wrong, to measure accuracy (--summary)
 
 Report options
@@ -60,8 +72,11 @@ Report options
 
 Other options
   init --write [--dir PATH]  write .agenticdone.json (never overwrites)
+  init --add NAME COMMAND [--when GLOB]  add your own check, e.g. only when src/checkout/** changes
+  init --refresh             re-learn the checks init wrote; your own are never touched
   rules --write | --remove [--file CLAUDE.md|AGENTS.md]
   guard --mode nudge|warn    nudge (default) sends the agent back once; warn only tells you
+  bar --replace              use our bar even if you already have a status line (yours comes back on --remove)
   label --sample N | --summary [--json]
 
 Nothing leaves your computer: no network, no accounts, no telemetry.
@@ -70,7 +85,7 @@ Exit codes: 0 ok · 1 refused (e.g. file exists) · 2 bad arguments · 3 no tran
 
 export async function main(argv: string[], io: IO, self: { node: string; script: string }): Promise<number> {
   try {
-    const { command, flags } = parseArgs(argv, COMMANDS, SPEC);
+    const { command, flags, rest } = parseArgs(argv, COMMANDS, SPEC);
     if (flags.version) {
       io.stdout(`agenticdone ${VERSION}\n`);
       return EXIT.ok;
@@ -80,20 +95,34 @@ export async function main(argv: string[], io: IO, self: { node: string; script:
       return EXIT.ok;
     }
     const f = flags as Record<string, never>;
+    if (command === 'init' && argv.filter((a) => a === '--when' || a.startsWith('--when=')).length > 1) {
+      throw new UsageError('Give --when once. For several patterns, add them as separate items (run the command again with another name) or edit .agenticdone.json.');
+    }
     switch (command) {
       case null:
-      case 'report':
-        return runReport(io, f);
+      case 'report': {
+        const code = runReport(io, f);
+        if (code === EXIT.ok || code === EXIT.noTranscripts) await maybeFirstRun(io, f);
+        return code;
+      }
       case 'demo':
         return runDemo(io, f);
       case 'init':
-        return runInit(io, f);
+        return runInit(io, f, rest);
       case 'rules':
         return runRules(io, f);
       case 'guard':
         return runGuard(io, f, self);
       case 'guard-hook':
         return await runGuardHook(io, f);
+      case 'start':
+        return runStart(io, f, self);
+      case 'remove':
+        return runRemove(io);
+      case 'bar':
+        return runBar(io, f, self);
+      case 'bar-line':
+        return await runBarLine(io);
       case 'label':
         return await runLabel(io, f);
       default:

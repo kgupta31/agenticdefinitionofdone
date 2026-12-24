@@ -11,3 +11,6 @@ real-transcripts/
 
 # local tool state (browser automation etc.)
 .gstack/
+
+# scratch folders made by tests
+.test-tmp-*/

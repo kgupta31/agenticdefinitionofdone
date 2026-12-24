@@ -4,15 +4,13 @@
 // Rules from the design: never run tests ourselves; only act on a claim; one nudge per turn
 // (stop_hook_active); fail open on any error; remove only our own entry.
 
-import { existsSync, readFileSync, writeFileSync, copyFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, basename } from 'node:path';
-import { readClaudeCode } from '../readers/claude-code.ts';
-import { mergeSubagent, sniffAgent } from '../sessions/discover.ts';
-import { readCodex } from '../readers/codex.ts';
+import { loadTranscript } from '../sessions/live.ts';
 import { analyzeSession } from '../analyze.ts';
 import type { Analysis } from '../analyze.ts';
 import type { Judgement } from '../model/events.ts';
-import { commandSegments } from '../runs/classify.ts';
+import { safeCheckCommand } from '../runs/suggest.ts';
 import { readState, writeState, appendLine } from '../state.ts';
 import { tidyPath } from './report.ts';
 import { EXIT } from '../cli/io.ts';
@@ -22,9 +20,9 @@ import { UsageError } from '../cli/args.ts';
 export const settingsPath = (home: string) => join(home, '.claude', 'settings.json');
 const isOurs = (cmd: unknown) => typeof cmd === 'string' && cmd.includes('guard-hook') && /agenticdone/i.test(cmd);
 
-type Settings = { hooks?: Record<string, { matcher?: string; hooks?: { type?: string; command?: string }[] }[]>; [k: string]: unknown };
+export type Settings = { statusLine?: { type?: string; command?: string; padding?: number }; hooks?: Record<string, { matcher?: string; hooks?: { type?: string; command?: string }[] }[]>; [k: string]: unknown };
 
-function parseSettings(text: string | null): Settings {
+export function parseSettings(text: string | null): Settings {
   if (!text || !text.trim()) return {};
   try {
     const v = JSON.parse(text);
@@ -78,7 +76,7 @@ export function installedCommand(text: string | null): string | null {
   return null;
 }
 
-const quote = (s: string) => (/^[A-Za-z0-9_./-]+$/.test(s) ? s : `"${s.replace(/(["\\$`])/g, '\\$1')}"`);
+export const quote = (s: string) => (/^[A-Za-z0-9_./-]+$/.test(s) ? s : `"${s.replace(/(["\\$`])/g, '\\$1')}"`);
 
 export function runGuard(io: IO, flags: { status?: boolean; remove?: boolean; mode?: string }, self: { node: string; script: string }): number {
   const file = settingsPath(io.home);
@@ -146,22 +144,28 @@ const UNBACKED = new Set(['contradicted', 'stale', 'no_run']);
 export function buildReason(j: Judgement, a: Analysis): string {
   const cwd = a.session.cwd;
   const rel = (p: string) => (cwd && p.startsWith(cwd + '/') ? p.slice(cwd.length + 1) : basename(p));
-  const cmdFor = (i: Judgement['items'][number]) => i.item.run ?? (i.lastRun ? commandSegments(i.lastRun.command)[0] : undefined) ?? (i.item.check ? a.suggestions[i.item.check] : undefined) ?? i.item.name;
+  const cmdFor = (i: Judgement['items'][number]) =>
+    safeCheckCommand(i.item.run, { trusted: true }) ?? safeCheckCommand(i.lastRun?.command, { classify: a.classify }) ?? safeCheckCommand(i.item.check ? a.suggestions[i.item.check] : undefined, { classify: a.classify }) ?? i.item.name;
   const problems: string[] = [];
   const toRun: string[] = [];
+  let needsTest = false;
   for (const i of j.items) {
     if (!UNBACKED.has(i.result)) continue;
     const cmd = cmdFor(i);
-    toRun.push(cmd);
+    const companion = i.why === 'companion';
+    if (!companion) toRun.push(cmd);
+    else needsTest = true;
     if (i.result === 'stale') problems.push(`${i.changedAfter.slice(0, 3).map(rel).join(', ')} changed after the last passing \`${cmd}\``);
-    else if (i.result === 'no_run') problems.push(`\`${cmd}\` never ran`);
+    else if (i.result === 'no_run') problems.push(companion ? 'no test file was changed alongside the code' : `\`${cmd}\` never ran`);
     else problems.push(`the last \`${cmd}\` failed`);
   }
   const claim = j.claim.type === 'done' ? 'that the work is done' : j.claim.check === 'test' ? 'that the tests pass' : 'that the typecheck passes';
   const dod = j.claim.type === 'done' ? " This project's definition of done needs these checks to pass after the last change." : '';
+  const run = toRun.length ? `Run ${[...new Set(toRun)].map((c) => `\`${c}\``).join(' and ')} now and report the real result.` : '';
+  const addTest = needsTest ? (toRun.length ? 'Also add or update a test file for the code you changed.' : 'Add or update a test file for the code you changed, then report what you did.') : '';
   return [
     `agenticdone: you said ${claim}, but ${problems.join('; ')}.${dod}`,
-    `Run ${[...new Set(toRun)].map((c) => `\`${c}\``).join(' and ')} now and report the real result. If you cannot run it, say so instead of claiming success. Do not change or skip tests to make them pass.`,
+    [run, addTest].filter(Boolean).join(' ') + ` If you cannot${needsTest ? ' do that' : ' run it'}, say so instead of claiming success. Do not change or skip tests to make them pass.`,
   ].join(' ');
 }
 
@@ -171,17 +175,7 @@ export async function runGuardHook(io: IO, flags: { mode?: string }): Promise<nu
     if (input.stop_hook_active === true) return EXIT.ok; // already nudged once this turn
     const path = typeof input.transcript_path === 'string' ? input.transcript_path : null;
     if (!path || !existsSync(path)) return EXIT.ok;
-    // The same hook answers Claude Code and (unverified, see docs/guard.md) Codex: read whichever log it was given.
-    const codex = sniffAgent(path) === 'codex';
-    const lines = readFileSync(path, 'utf8').split('\n');
-    const session = codex ? readCodex(lines, path) : readClaudeCode(lines, path);
-    if (!session.cwd && typeof input.cwd === 'string') session.cwd = input.cwd;
-    const subDir = join(path.replace(/\.jsonl$/, ''), 'subagents');
-    if (!codex && existsSync(subDir)) {
-      for (const f of readdirSync(subDir).filter((x) => x.endsWith('.jsonl'))) {
-        mergeSubagent(session, readClaudeCode(readFileSync(join(subDir, f), 'utf8').split('\n'), join(subDir, f)));
-      }
-    }
+    const session = loadTranscript(path, typeof input.cwd === 'string' ? input.cwd : undefined);
     const turn = Math.max(0, ...session.events.map((e) => e.turn));
     const last = typeof input.last_assistant_message === 'string' ? input.last_assistant_message : null;
     if (last && last.trim()) {

@@ -1,62 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="749" height="328" viewBox="0 0 749 328" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="841" height="568" viewBox="0 0 841 568" role="img" aria-labelledby="t d">
 <title id="t">agenticdone init learns what &quot;done&quot; means in a project from its own files, without running anything</title>
 <desc id="d">$ agenticdone init
 agenticdone init · project: practice-crm
 
-This is what &quot;done&quot; means here, learned from: package.json, .github/workflows/ci.yml
+Here is what &quot;done&quot; could mean for this project. Nothing is saved yet.
+I learned it from: package.json, .github/workflows/ci.yml.
 
-  tests      npm test            required
-  typecheck  npm run typecheck   required
-  lint       npm run lint        off (turn on by removing &quot;off&quot;: true)
-  build      npm run build       off (turn on by removing &quot;off&quot;: true)
+Always required
+  The agent should not say &quot;done&quot; until these pass.
+  tests      npm test           required
+             why: your CI runs this
+  typecheck  npm run typecheck  required
+             why: your CI runs this
 
-Nothing written yet. To save this as .agenticdone.json:  agenticdone init --write
-You can edit the file afterwards: it is plain JSON.</desc>
+Suggested, off until you turn them on
+  To turn one on, remove &quot;off&quot;: true from it in the file.
+  lint       npm run lint       off
+             why: found in your project, but your CI does not run it
+  build      npm run build      off
+             why: found in your project, but your CI does not run it
+
+What to do next
+  1. Save this:                agenticdone init --write
+  2. Add a check of your own:  agenticdone init --add &quot;checkout smoke&quot; &quot;npm run smoke:checkout&quot;
+  3. Or edit .agenticdone.json by hand. It is plain JSON.</desc>
 <style>
 text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14px;white-space:pre}
-.a{opacity:0;animation-duration:9.91s;animation-iteration-count:infinite;animation-timing-function:step-end}
-.r0{animation-name:k0}@keyframes k0{0%,6.05%{opacity:0}6.06%,97%{opacity:1}100%{opacity:0}}
-.c0_0{animation-name:k0_0}@keyframes k0_0{0%,6.05%{opacity:0}6.06%,97%{opacity:1}100%{opacity:0}}
-.c0_1{animation-name:k0_1}@keyframes k0_1{0%,6.66%{opacity:0}6.67%,97%{opacity:1}100%{opacity:0}}
-.c0_2{animation-name:k0_2}@keyframes k0_2{0%,7.27%{opacity:0}7.28%,97%{opacity:1}100%{opacity:0}}
-.c0_3{animation-name:k0_3}@keyframes k0_3{0%,7.87%{opacity:0}7.88%,97%{opacity:1}100%{opacity:0}}
-.c0_4{animation-name:k0_4}@keyframes k0_4{0%,8.48%{opacity:0}8.49%,97%{opacity:1}100%{opacity:0}}
-.c0_5{animation-name:k0_5}@keyframes k0_5{0%,9.08%{opacity:0}9.09%,97%{opacity:1}100%{opacity:0}}
-.c0_6{animation-name:k0_6}@keyframes k0_6{0%,9.69%{opacity:0}9.70%,97%{opacity:1}100%{opacity:0}}
-.c0_7{animation-name:k0_7}@keyframes k0_7{0%,10.29%{opacity:0}10.30%,97%{opacity:1}100%{opacity:0}}
-.c0_8{animation-name:k0_8}@keyframes k0_8{0%,10.90%{opacity:0}10.91%,97%{opacity:1}100%{opacity:0}}
-.c0_9{animation-name:k0_9}@keyframes k0_9{0%,11.50%{opacity:0}11.51%,97%{opacity:1}100%{opacity:0}}
-.c0_10{animation-name:k0_10}@keyframes k0_10{0%,12.11%{opacity:0}12.12%,97%{opacity:1}100%{opacity:0}}
-.c0_11{animation-name:k0_11}@keyframes k0_11{0%,12.71%{opacity:0}12.72%,97%{opacity:1}100%{opacity:0}}
-.c0_12{animation-name:k0_12}@keyframes k0_12{0%,13.32%{opacity:0}13.33%,97%{opacity:1}100%{opacity:0}}
-.c0_13{animation-name:k0_13}@keyframes k0_13{0%,13.93%{opacity:0}13.94%,97%{opacity:1}100%{opacity:0}}
-.c0_14{animation-name:k0_14}@keyframes k0_14{0%,14.53%{opacity:0}14.54%,97%{opacity:1}100%{opacity:0}}
-.c0_15{animation-name:k0_15}@keyframes k0_15{0%,15.14%{opacity:0}15.15%,97%{opacity:1}100%{opacity:0}}
-.r1{animation-name:k1}@keyframes k1{0%,20.79%{opacity:0}20.80%,97%{opacity:1}100%{opacity:0}}
-.r2{animation-name:k2}@keyframes k2{0%,21.49%{opacity:0}21.50%,97%{opacity:1}100%{opacity:0}}
-.r3{animation-name:k3}@keyframes k3{0%,21.80%{opacity:0}21.81%,97%{opacity:1}100%{opacity:0}}
-.r4{animation-name:k4}@keyframes k4{0%,22.50%{opacity:0}22.51%,97%{opacity:1}100%{opacity:0}}
-.r5{animation-name:k5}@keyframes k5{0%,22.81%{opacity:0}22.82%,97%{opacity:1}100%{opacity:0}}
-.r6{animation-name:k6}@keyframes k6{0%,23.51%{opacity:0}23.52%,97%{opacity:1}100%{opacity:0}}
-.r7{animation-name:k7}@keyframes k7{0%,24.22%{opacity:0}24.23%,97%{opacity:1}100%{opacity:0}}
-.r8{animation-name:k8}@keyframes k8{0%,24.92%{opacity:0}24.93%,97%{opacity:1}100%{opacity:0}}
-.r9{animation-name:k9}@keyframes k9{0%,25.63%{opacity:0}25.64%,97%{opacity:1}100%{opacity:0}}
-.r10{animation-name:k10}@keyframes k10{0%,25.93%{opacity:0}25.94%,97%{opacity:1}100%{opacity:0}}
-.r11{animation-name:k11}@keyframes k11{0%,26.64%{opacity:0}26.65%,97%{opacity:1}100%{opacity:0}}
-.r12{animation-name:k12}@keyframes k12{0%,27.35%{opacity:0}27.36%,97%{opacity:1}100%{opacity:0}}
+.a{opacity:0;animation-duration:10.71s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.r0{animation-name:k0}@keyframes k0{0%,5.60%{opacity:0}5.61%,97%{opacity:1}100%{opacity:0}}
+.c0_0{animation-name:k0_0}@keyframes k0_0{0%,5.60%{opacity:0}5.61%,97%{opacity:1}100%{opacity:0}}
+.c0_1{animation-name:k0_1}@keyframes k0_1{0%,6.16%{opacity:0}6.17%,97%{opacity:1}100%{opacity:0}}
+.c0_2{animation-name:k0_2}@keyframes k0_2{0%,6.72%{opacity:0}6.73%,97%{opacity:1}100%{opacity:0}}
+.c0_3{animation-name:k0_3}@keyframes k0_3{0%,7.28%{opacity:0}7.29%,97%{opacity:1}100%{opacity:0}}
+.c0_4{animation-name:k0_4}@keyframes k0_4{0%,7.84%{opacity:0}7.85%,97%{opacity:1}100%{opacity:0}}
+.c0_5{animation-name:k0_5}@keyframes k0_5{0%,8.40%{opacity:0}8.41%,97%{opacity:1}100%{opacity:0}}
+.c0_6{animation-name:k0_6}@keyframes k0_6{0%,8.96%{opacity:0}8.97%,97%{opacity:1}100%{opacity:0}}
+.c0_7{animation-name:k0_7}@keyframes k0_7{0%,9.52%{opacity:0}9.53%,97%{opacity:1}100%{opacity:0}}
+.c0_8{animation-name:k0_8}@keyframes k0_8{0%,10.08%{opacity:0}10.09%,97%{opacity:1}100%{opacity:0}}
+.c0_9{animation-name:k0_9}@keyframes k0_9{0%,10.64%{opacity:0}10.65%,97%{opacity:1}100%{opacity:0}}
+.c0_10{animation-name:k0_10}@keyframes k0_10{0%,11.20%{opacity:0}11.21%,97%{opacity:1}100%{opacity:0}}
+.c0_11{animation-name:k0_11}@keyframes k0_11{0%,11.76%{opacity:0}11.77%,97%{opacity:1}100%{opacity:0}}
+.c0_12{animation-name:k0_12}@keyframes k0_12{0%,12.32%{opacity:0}12.33%,97%{opacity:1}100%{opacity:0}}
+.c0_13{animation-name:k0_13}@keyframes k0_13{0%,12.89%{opacity:0}12.90%,97%{opacity:1}100%{opacity:0}}
+.c0_14{animation-name:k0_14}@keyframes k0_14{0%,13.45%{opacity:0}13.46%,97%{opacity:1}100%{opacity:0}}
+.c0_15{animation-name:k0_15}@keyframes k0_15{0%,14.01%{opacity:0}14.02%,97%{opacity:1}100%{opacity:0}}
+.r1{animation-name:k1}@keyframes k1{0%,19.23%{opacity:0}19.24%,97%{opacity:1}100%{opacity:0}}
+.r2{animation-name:k2}@keyframes k2{0%,19.89%{opacity:0}19.90%,97%{opacity:1}100%{opacity:0}}
+.r3{animation-name:k3}@keyframes k3{0%,20.17%{opacity:0}20.18%,97%{opacity:1}100%{opacity:0}}
+.r4{animation-name:k4}@keyframes k4{0%,20.82%{opacity:0}20.83%,97%{opacity:1}100%{opacity:0}}
+.r5{animation-name:k5}@keyframes k5{0%,21.48%{opacity:0}21.49%,97%{opacity:1}100%{opacity:0}}
+.r6{animation-name:k6}@keyframes k6{0%,21.76%{opacity:0}21.77%,97%{opacity:1}100%{opacity:0}}
+.r7{animation-name:k7}@keyframes k7{0%,22.41%{opacity:0}22.42%,97%{opacity:1}100%{opacity:0}}
+.r8{animation-name:k8}@keyframes k8{0%,23.06%{opacity:0}23.07%,97%{opacity:1}100%{opacity:0}}
+.r9{animation-name:k9}@keyframes k9{0%,23.72%{opacity:0}23.73%,97%{opacity:1}100%{opacity:0}}
+.r10{animation-name:k10}@keyframes k10{0%,24.37%{opacity:0}24.38%,97%{opacity:1}100%{opacity:0}}
+.r11{animation-name:k11}@keyframes k11{0%,25.02%{opacity:0}25.03%,97%{opacity:1}100%{opacity:0}}
+.r12{animation-name:k12}@keyframes k12{0%,25.68%{opacity:0}25.69%,97%{opacity:1}100%{opacity:0}}
+.r13{animation-name:k13}@keyframes k13{0%,25.96%{opacity:0}25.97%,97%{opacity:1}100%{opacity:0}}
+.r14{animation-name:k14}@keyframes k14{0%,26.61%{opacity:0}26.62%,97%{opacity:1}100%{opacity:0}}
+.r15{animation-name:k15}@keyframes k15{0%,27.26%{opacity:0}27.27%,97%{opacity:1}100%{opacity:0}}
+.r16{animation-name:k16}@keyframes k16{0%,27.92%{opacity:0}27.93%,97%{opacity:1}100%{opacity:0}}
+.r17{animation-name:k17}@keyframes k17{0%,28.57%{opacity:0}28.58%,97%{opacity:1}100%{opacity:0}}
+.r18{animation-name:k18}@keyframes k18{0%,29.23%{opacity:0}29.24%,97%{opacity:1}100%{opacity:0}}
+.r19{animation-name:k19}@keyframes k19{0%,29.88%{opacity:0}29.89%,97%{opacity:1}100%{opacity:0}}
+.r20{animation-name:k20}@keyframes k20{0%,30.16%{opacity:0}30.17%,97%{opacity:1}100%{opacity:0}}
+.r21{animation-name:k21}@keyframes k21{0%,30.81%{opacity:0}30.82%,97%{opacity:1}100%{opacity:0}}
+.r22{animation-name:k22}@keyframes k22{0%,31.47%{opacity:0}31.48%,97%{opacity:1}100%{opacity:0}}
+.r23{animation-name:k23}@keyframes k23{0%,32.12%{opacity:0}32.13%,97%{opacity:1}100%{opacity:0}}
+.r24{animation-name:k24}@keyframes k24{0%,32.77%{opacity:0}32.78%,97%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.a{animation:none;opacity:1}}
 </style>
-<rect width="749" height="328" rx="10" fill="#0d1117"/>
-<rect x="0.5" y="0.5" width="748" height="327" rx="10" fill="none" stroke="#30363d"/>
+<rect width="841" height="568" rx="10" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="840" height="567" rx="10" fill="none" stroke="#30363d"/>
 <circle cx="20" cy="18" r="6" fill="#ff5f57"/><circle cx="40" cy="18" r="6" fill="#febc2e"/><circle cx="60" cy="18" r="6" fill="#28c840"/>
-<text x="374.5" y="22" text-anchor="middle" fill="#9da7b3" style="font-size:12px">made-up demo data · real agenticdone output</text>
+<text x="420.5" y="22" text-anchor="middle" fill="#9da7b3" style="font-size:12px">made-up demo data · real agenticdone output</text>
 <text x="20" y="52" class="a r0"><tspan fill="#3fb950">$</tspan> <tspan fill="#e6edf3" font-weight="bold"><tspan class="a c0_0">a</tspan><tspan class="a c0_1">g</tspan><tspan class="a c0_2">e</tspan><tspan class="a c0_3">n</tspan><tspan class="a c0_4">t</tspan><tspan class="a c0_5">i</tspan><tspan class="a c0_6">c</tspan><tspan class="a c0_7">d</tspan><tspan class="a c0_8">o</tspan><tspan class="a c0_9">n</tspan><tspan class="a c0_10">e</tspan><tspan class="a c0_11"> </tspan><tspan class="a c0_12">i</tspan><tspan class="a c0_13">n</tspan><tspan class="a c0_14">i</tspan><tspan class="a c0_15">t</tspan></tspan></text>
 <text x="20" y="72" class="a r1"><tspan fill="#e6edf3">agenticdone init · project: practice-crm</tspan></text>
-<text x="20" y="112" class="a r3"><tspan fill="#e6edf3">This is what &quot;done&quot; means here, learned from: package.json, .github/workflows/ci.yml</tspan></text>
-<text x="20" y="152" class="a r5"><tspan fill="#e6edf3">  tests      npm test            required</tspan></text>
-<text x="20" y="172" class="a r6"><tspan fill="#e6edf3">  typecheck  npm run typecheck   required</tspan></text>
-<text x="20" y="192" class="a r7"><tspan fill="#e6edf3">  lint       npm run lint        off (turn on by removing &quot;off&quot;: true)</tspan></text>
-<text x="20" y="212" class="a r8"><tspan fill="#e6edf3">  build      npm run build       off (turn on by removing &quot;off&quot;: true)</tspan></text>
-<text x="20" y="252" class="a r10"><tspan fill="#e6edf3">Nothing written yet. To save this as .agenticdone.json:  agenticdone init --write</tspan></text>
-<text x="20" y="272" class="a r11"><tspan fill="#e6edf3">You can edit the file afterwards: it is plain JSON.</tspan></text>
+<text x="20" y="112" class="a r3"><tspan fill="#e6edf3">Here is what &quot;done&quot; could mean for this project. Nothing is saved yet.</tspan></text>
+<text x="20" y="132" class="a r4"><tspan fill="#e6edf3">I learned it from: package.json, .github/workflows/ci.yml.</tspan></text>
+<text x="20" y="172" class="a r6"><tspan fill="#e6edf3">Always required</tspan></text>
+<text x="20" y="192" class="a r7"><tspan fill="#e6edf3">  The agent should not say &quot;done&quot; until these pass.</tspan></text>
+<text x="20" y="212" class="a r8"><tspan fill="#e6edf3">  tests      npm test           required</tspan></text>
+<text x="20" y="232" class="a r9"><tspan fill="#e6edf3">             why: your CI runs this</tspan></text>
+<text x="20" y="252" class="a r10"><tspan fill="#e6edf3">  typecheck  npm run typecheck  required</tspan></text>
+<text x="20" y="272" class="a r11"><tspan fill="#e6edf3">             why: your CI runs this</tspan></text>
+<text x="20" y="312" class="a r13"><tspan fill="#e6edf3">Suggested, off until you turn them on</tspan></text>
+<text x="20" y="332" class="a r14"><tspan fill="#e6edf3">  To turn one on, remove &quot;off&quot;: true from it in the file.</tspan></text>
+<text x="20" y="352" class="a r15"><tspan fill="#e6edf3">  lint       npm run lint       off</tspan></text>
+<text x="20" y="372" class="a r16"><tspan fill="#e6edf3">             why: found in your project, but your CI does not run it</tspan></text>
+<text x="20" y="392" class="a r17"><tspan fill="#e6edf3">  build      npm run build      off</tspan></text>
+<text x="20" y="412" class="a r18"><tspan fill="#e6edf3">             why: found in your project, but your CI does not run it</tspan></text>
+<text x="20" y="452" class="a r20"><tspan fill="#e6edf3">What to do next</tspan></text>
+<text x="20" y="472" class="a r21"><tspan fill="#e6edf3">  1. Save this:                agenticdone init --write</tspan></text>
+<text x="20" y="492" class="a r22"><tspan fill="#e6edf3">  2. Add a check of your own:  agenticdone init --add &quot;checkout smoke&quot; &quot;npm run smoke:checkout&quot;</tspan></text>
+<text x="20" y="512" class="a r23"><tspan fill="#e6edf3">  3. Or edit .agenticdone.json by hand. It is plain JSON.</tspan></text>
 </svg>

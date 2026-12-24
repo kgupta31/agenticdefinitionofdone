@@ -3,7 +3,7 @@
 import type { Agent } from '../model/events.ts';
 import type { Catch, Ratio, Summary } from './summarize.ts';
 
-export type RenderOptions = { color: boolean; tz?: string; home?: string; all?: Catch[] };
+export type RenderOptions = { color: boolean; tz?: string; home?: string; all?: Catch[]; allProjects?: boolean; hasDefinition?: boolean };
 
 const AGENT: Record<Agent, string> = { 'claude-code': 'Claude Code', codex: 'Codex' };
 
@@ -32,6 +32,7 @@ export function renderCatch(c: Catch, o: RenderOptions, title = 'Worst catch'): 
     lines.push(`  ${p.dim(time(e.at, o.tz))}  ${mark} ${e.kind === 'claim' ? p.bold(e.label) : e.label}`);
   }
   if (c.missing.length) lines.push(`  Missing: ${c.missing.map((m) => `${m.name} (${m.detail})`).join(' · ')}`);
+  if (o.all && c.skipped?.length) lines.push(p.dim(`  Not needed (no matching change): ${c.skipped.join(', ')}`));
   if (c.rerun) {
     lines.push(`  Re-run now:  ${p.cyan(tilde(c.rerun, o.home))}`);
     lines.push(p.dim(`               (checks today's code, not the code at the time of the claim)`));
@@ -43,8 +44,9 @@ export function renderTerminal(s: Summary, o: RenderOptions): string {
   const p = palette(o.color);
   const out: string[] = [];
   const agents = (Object.entries(s.sessions.byAgent) as [Agent, number][]).map(([a, n]) => `${AGENT[a]} ${n}`).join(' · ');
-  out.push(`${p.bold('agenticdone')} · checked ${s.sessions.total} agent session${s.sessions.total === 1 ? '' : 's'} from the last ${s.days} days`);
+  out.push(`${p.bold('agenticdone')} · checked ${s.sessions.total} agent session${s.sessions.total === 1 ? '' : 's'} from the last ${s.days === 1 ? 'day' : `${s.days} days`}`);
   if (agents) out.push(`        ${p.dim(agents)}`);
+  if (o.allProjects && s.projects > 1) out.push(`        ${p.dim(`across ${s.projects} projects. For just one: cd into it and run  agenticdone --project .`)}`);
   out.push('');
 
   if (s.claims === 0) {
@@ -87,7 +89,7 @@ export function renderTerminal(s: Summary, o: RenderOptions): string {
 
   if (o.all) {
     for (const item of o.all) {
-      out.push(...renderCatch(item, o, item.verdict === 'backed' ? 'Backed' : item.verdict === 'unknown' ? 'Could not check' : 'Not backed'));
+      out.push(...renderCatch(item, o, item.verdict === 'backed' ? 'Backed' : item.verdict === 'unknown' ? 'Could not check' : item.verdict === 'contradicted' ? 'Contradicted' : 'Unverified'));
       out.push('');
     }
   } else if (s.worst) {
@@ -99,6 +101,6 @@ export function renderTerminal(s: Summary, o: RenderOptions): string {
   if (!o.all) out.push(`  ${p.cyan('agenticdone --all')}     see every claim, newest first`);
   out.push(`  ${p.cyan('agenticdone rules')}     fix it with one paragraph in your agent's instructions`);
   out.push(`  ${p.cyan('agenticdone guard')}     catch it live in Claude Code`);
-  out.push(`  ${p.cyan('agenticdone init')}      write down this project's definition of done`);
+  if (!o.hasDefinition) out.push(`  ${p.cyan('agenticdone init')}      write down this project's definition of done`);
   return out.join('\n') + '\n';
 }

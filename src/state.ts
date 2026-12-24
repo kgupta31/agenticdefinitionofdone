@@ -7,6 +7,9 @@ import { join } from 'node:path';
 export type State = {
   guard?: { installedAt: number; mode: string; settingsFile: string };
   rules?: Record<string, { installedAt: number }>;
+  /** What the user chose the one time we offered to save a definition of done, per project folder. */
+  firstRun?: Record<string, { choice: 'saved' | 'later'; at: number }>;
+  bar?: { installedAt: number; settingsFile: string; /** The status line that was there before --replace, put back by --remove. */ previous?: unknown };
 };
 
 export const stateDir = (home: string) => join(home, '.agenticdone');

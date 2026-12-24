@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "check": "npm run typecheck && npm test && npm run build",
-    "demos": "npm run build && node --import tsx scripts/render-demos.mjs",
+    "demos": "npm run build && node --import tsx scripts/render-demos.mjs && node --import tsx scripts/render-bar-svg.mjs",
     "prepublishOnly": "node scripts/prepublish-guard.mjs && npm run check"
   },
   "devDependencies": {

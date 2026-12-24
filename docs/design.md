@@ -111,6 +111,8 @@ Reads agent transcripts already on the machine (read-only), finds every "done", 
 "complete" or "tests/typecheck pass" claim, and checks each against what happened in that
 session.
 
+The report always prints first, with no questions. After it, at a terminal only and once per project, agenticdone may offer to save its learned definition of done as `.agenticdone.json`; "not now" is remembered, and scripts, `--json`, `--counts`, `--no-input` and CI never see the offer.
+
 Illustrative output:
 
 ```
