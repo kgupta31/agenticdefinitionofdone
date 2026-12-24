@@ -95,7 +95,8 @@ test('no wording about the maintainer\'s employer, approval processes or other v
   const skip = new Set(['node_modules', 'dist', '.git', 'fixtures']);
   const walk = (d: string): string[] =>
     readdirSync(join(root, d)).flatMap((f) => {
-      if (skip.has(f)) return [];
+      // `.test-tmp-*` is scratch space other tests create and delete while this scan runs; it is never project content.
+      if (skip.has(f) || f.startsWith('.test-tmp-')) return [];
       const rel = d ? `${d}/${f}` : f;
       return statSync(join(root, rel)).isDirectory() ? walk(rel) : /\.(md|json|ya?ml|mjs)$/.test(f) && f !== 'package-lock.json' ? [rel] : [];
     });
