@@ -5,6 +5,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- **Fix: some hidden test results were counted as Backed.** A pipe was trusted whenever the word `pipefail` appeared anywhere in the command, including `set +o pipefail`, which turns it off. Now it counts only when a `set` or a shell flag really turns it on, and `; echo done`, `|| true` or `&` after the pipeline still hide the result.
+- **Commands inside `bash -c "..."` are now read**, including `bash -o pipefail -c "..."`. Before, they were not seen as test runs at all.
+
 - **Easy first run and an easy way to define "done".**
   - **First-run offer.** After the report (so the first result needs no input), at a terminal, once per project, agenticdone offers to save what it learned: `S` save, `E` save and show how to edit, `W` save with worked examples under `_examples`, `N`/Enter/Ctrl-D not now (remembered). It never asks with `--json`, `--counts`, `--project`, `--path`, `--no-input`, in CI or when not at a terminal; one line on stderr points to `agenticdone init`. It also runs after the "no sessions found" message, which now ends with `Or set up your definition of done now:  agenticdone init`.
   - **`when`.** A check can be tied to files: `"when": { "changed": ["db/**"] }`. Items whose `when` did not match are left out of the verdict and the status bar percentage; `--all` shows them as "Not needed (no matching change)".

@@ -86,8 +86,8 @@ flowchart TD
 
 A few things that look like trouble but are not: a command that **edits files and then runs the check**
 (`format && npm test`) counts the check as run on the new files; editing CI or editor config
-(`.github/`, `.vscode/`) is not editing the code under test; a pipe does not hide the result when the
-command has `set -o pipefail` or prints its own status (`echo "exit: ${PIPESTATUS[0]}"`); and creating
+(`.github/`, `.vscode/`) is not editing the code under test; a pipe does not hide the result when
+`pipefail` is really on (`set -o pipefail` or `bash -o pipefail -c`) or the command prints its own status (`echo "exit: ${PIPESTATUS[0]}"`); and creating
 a branch (`git checkout -b`) does not change any file. A check run through a helper script
 (`./scripts/test.sh`) is "could not check: ran inside a helper script", never "never ran".
 

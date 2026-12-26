@@ -16,7 +16,13 @@ export type CommandInfo = {
 
 const NONE: CommandInfo = { check: null, masked: false, narrowed: false, watch: false };
 
-type Segment = { text: string; sepAfter: string | null };
+type RawSegment = { text: string; sepAfter: string | null };
+type Segment = RawSegment & {
+  /** `pipefail` is on for the separator after this segment, so a pipe there keeps a failure visible. */
+  pipefail: boolean;
+  /** The last segment of each `bash -c` script this one sits in: what follows the script can hide it too. */
+  shellEnds: Segment[];
+};
 
 /** Drop heredoc bodies: text written into a file is never a command that ran. */
 export function stripHeredocs(cmd: string): string {
@@ -26,9 +32,9 @@ export function stripHeredocs(cmd: string): string {
 const unwrap = (t: string) => t.replace(/^[({]\s*/, '').replace(/\s*[)}]$/, '').trim();
 
 /** Split on shell separators outside quotes. Good enough for classification, not a shell parser. */
-function splitSegments(raw: string): Segment[] {
+function splitRaw(raw: string): RawSegment[] {
   const cmd = stripHeredocs(raw);
-  const out: Segment[] = [];
+  const out: RawSegment[] = [];
   let cur = '';
   let quote: string | null = null;
   for (let i = 0; i < cmd.length; i++) {
@@ -50,16 +56,88 @@ function splitSegments(raw: string): Segment[] {
     else if (c === '|' ) sep = '|';
     else if (c === '&' && cmd[i - 1] !== '>' && cmd[i + 1] !== '>') sep = '&';
     if (sep) {
-      out.push({ text: unwrap(cur.trim()), sepAfter: sep });
+      out.push({ text: cur.trim(), sepAfter: sep });
       cur = '';
       if (sep.length === 2) i++;
       continue;
     }
     cur += c;
   }
-  out.push({ text: unwrap(cur.trim()), sepAfter: null });
-  return out.filter((s, idx, arr) => s.text !== '' || idx === arr.length - 1);
+  out.push({ text: cur.trim(), sepAfter: null });
+  return out.filter((s, idx, arr) => unwrap(s.text) !== '' || /[()]/.test(s.text) || idx === arr.length - 1);
 }
+
+/** Whether a `set` command turns pipefail on (true) or off (false); null when it does neither. */
+function setsPipefail(t: string[]): boolean | null {
+  if (t[0] !== 'set') return null;
+  let on: boolean | null = null;
+  for (let i = 1; i < t.length && t[i] !== '--'; i++) {
+    const flag = /^([-+])[A-Za-z]*o$/.exec(t[i]!);
+    if (flag && t[i + 1] === 'pipefail') on = flag[1] === '-';
+  }
+  return on;
+}
+
+/** The script of `bash -c "..."` and whether its flags turn pipefail on; null for anything else. */
+function shellScript(text: string): { script: string; pipefail: boolean } | null {
+  const t = stripPrefixes(tokenize(text));
+  if (!/^(?:\S*\/)?(?:bash|sh|zsh)$/.test(t[0] ?? '') || text.includes('\\"')) return null; // escaped quotes: don't guess
+  let runsString = false;
+  let pipefail = false;
+  let i = 1;
+  for (; /^[-+]./.test(t[i] ?? ''); i++) {
+    const flag = t[i]!;
+    if (/^-[A-Za-z]*c/.test(flag)) runsString = true;
+    if (/^[-+][A-Za-z]*o$/.test(flag) && t[++i] === 'pipefail') pipefail = flag.startsWith('-');
+  }
+  return runsString && t[i] ? { script: t[i]!, pipefail } : null;
+}
+
+/**
+ * The commands in the order they run, with `bash -c` scripts opened up, and for each one whether
+ * `pipefail` is in force. A `set` inside `( )` or inside a pipe ends with that subshell.
+ */
+function splitSegments(cmd: string, pipefail = false): Segment[] {
+  const raw = splitRaw(cmd);
+  const out: Segment[] = [];
+  const outer: boolean[] = [];
+  let on = pipefail;
+  raw.forEach((r, i) => {
+    const bare = r.text.replace(/(['"])[\s\S]*?\1/g, '');
+    let depth = bare.split('(').length - bare.split(')').length;
+    for (let d = depth; d > 0; d--) outer.push(on);
+    const text = unwrap(r.text);
+    const alone = r.text.startsWith('(') && r.text.endsWith(')'); // `(set -o pipefail)`
+    const subshell = alone || r.sepAfter === '|' || r.sepAfter === '&' || raw[i - 1]?.sepAfter === '|';
+    if (!subshell && raw[i - 1]?.sepAfter !== '||') on = setsPipefail(tokenize(text)) ?? on;
+    for (; depth < 0; depth++) on = outer.pop() ?? on;
+
+    const shell = shellScript(text);
+    const inner = shell ? splitSegments(shell.script, shell.pipefail).filter((s) => s.text) : [];
+    const last = inner.at(-1);
+    if (last) {
+      last.sepAfter = r.sepAfter;
+      last.pipefail = on;
+      for (const s of inner) s.shellEnds.push(last);
+      out.push(...inner);
+    } else if (text || r.sepAfter === null) out.push({ text, sepAfter: r.sepAfter, pipefail: on, shellEnds: [] });
+  });
+  return out;
+}
+
+/**
+ * Whether something after segment `i` hides its exit status: a pipe without `pipefail`, `||`, `&`,
+ * or another command after `;`. `&&` keeps it, because the chain stops on failure.
+ */
+function hidesStatus(segments: Segment[], i: number): boolean {
+  let j = i;
+  while (segments[j]!.sepAfter === '|' && segments[j]!.pipefail) j++;
+  const sep = segments[j]!.sepAfter;
+  const next = segments[j + 1];
+  return sep === '|' || sep === '||' || sep === '&' || (sep === ';' && !!next && next.text !== '');
+}
+
+const isHidden = (segments: Segment[], i: number) => hidesStatus(segments, i) || segments[i]!.shellEnds.some((end) => hidesStatus(segments, segments.indexOf(end)));
 
 function tokenize(s: string): string[] {
   const tokens: string[] = [];
@@ -180,14 +258,7 @@ export function classifyCommand(cmd: string): CommandInfo {
     if (!toks.length || PRELUDE.has(toks[0]!)) continue;
     const info = classifyTokens(toks);
     if (!info) continue; // a setup step (git, mkdir, ...) before the real command: keep looking
-    // The exit status is hidden when output is piped onward, swallowed with `||`, or followed by
-    // another command with `;` / `&`. `&&` keeps it: the chain stops on failure.
-    const sep = seg.sepAfter;
-    const next = segments[i + 1];
-    // `set -o pipefail` makes a pipeline fail when any step fails, so a pipe no longer hides the status.
-    const pipeMasks = sep === '|' && !/\bpipefail\b/.test(cmd);
-    const masked = pipeMasks || sep === '||' || sep === '&' || (sep === ';' && !!next && next.text !== '');
-    return { ...info, masked };
+    return { ...info, masked: isHidden(segments, i) };
   }
   return NONE;
 }
@@ -267,9 +338,7 @@ export function isMasked(cmd: string): boolean {
   for (let i = 0; i < segments.length; i++) {
     const t = tokenize(segments[i]!.text);
     if (!t.length || PRELUDE.has(t[0]!)) continue;
-    const sep = segments[i]!.sepAfter;
-    const next = segments[i + 1];
-    return sep === '|' || sep === '||' || sep === '&' || (sep === ';' && !!next && next.text !== '');
+    return isHidden(segments, i);
   }
   return false;
 }
@@ -360,11 +429,11 @@ export function outcomeFromOutput(raw: string, fallback: Outcome, check?: CheckK
  * Some commands print their own exit status on purpose: `npm test; echo "exit: $?"`, or
  * `npm test | tail; echo "exit: ${PIPESTATUS[0]}"`. When that is visible it settles a result the
  * pipe or the `;` would otherwise hide. A bare `$?` after a pipe is the LAST step's status (tail's),
- * so it is trusted only when there is no pipe, or the command reads PIPESTATUS.
+ * so it is trusted only when no pipe lacks `pipefail`, or the command reads PIPESTATUS.
  */
 export function printedExit(cmd: string, output: string): Outcome | null {
   const usesPipestatus = /PIPESTATUS/.test(cmd);
-  const hasPipe = splitSegments(cmd).some((s) => s.sepAfter === '|');
+  const hasPipe = splitSegments(cmd).some((s) => s.sepAfter === '|' && !s.pipefail);
   if (!usesPipestatus && !(/\$\?/.test(cmd) && !hasPipe)) return null;
   let found: string | undefined;
   for (const m of output.replace(ANSI, '').matchAll(/^[ \t]*(?:exit(?:[ _-]?(?:code|status))?|status|rc|returncode)[ \t]*[:=][ \t]*(\d{1,3})[ \t]*$/gim)) found = m[1];
