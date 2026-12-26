@@ -78,3 +78,23 @@ test('a printed $? after a pipe is trusted only when pipefail is on', () => {
   assert.equal(printedExit('npm test | tail; echo "exit: $?"', 'exit: 0\n'), null);
   assert.equal(printedExit('set +o pipefail; npm test | tail; echo "exit: $?"', 'exit: 0\n'), null);
 });
+
+test('a && chain is hidden by whatever hides the status at the end of the chain', () => {
+  hidden('npm test && echo ok; echo done');
+  hidden('npm test && echo ok || true');
+  hidden('npm test && npm run build\necho finished');
+  hidden('npm test && echo ok &');
+  hidden('set -o pipefail; npm test | tail && echo ok; echo done');
+  hidden('bash -c "npm test && echo ok; echo done"');
+  visible('npm test && echo ok');
+  visible('npm test && echo ok\n');
+  // A failing test skips the rest of the chain, so a later pipe cannot hide it.
+  visible('npm test && git log --oneline | head -3');
+  assert.equal(verdictOf('vitest run && echo ok; echo done'), 'unknown');
+  assert.equal(verdictOf('vitest run && echo ok || true'), 'unknown');
+});
+
+test('a runner summary or a printed $? still settles a hidden && chain', () => {
+  assert.equal(verdictOf('vitest run && echo ok; echo done', ' Test Files  2 passed (2)\n      Tests  9 passed (9)\n'), 'backed');
+  assert.equal(verdictOf('vitest run && echo ok; echo "exit: $?"', 'exit: 1\n'), 'contradicted');
+});

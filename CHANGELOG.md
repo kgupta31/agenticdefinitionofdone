@@ -6,6 +6,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 - **Fix: some hidden test results were counted as Backed.** A pipe was trusted whenever the word `pipefail` appeared anywhere in the command, including `set +o pipefail`, which turns it off. Now it counts only when a `set` or a shell flag really turns it on, and `; echo done`, `|| true` or `&` after the pipeline still hide the result.
+- **Fix: a `&&` chain could hide a failure too.** `npm test && echo ok; echo done` and `npm test && echo ok || true` end with the last command's status, so they are no longer trusted on the exit status alone.
 - **Commands inside `bash -c "..."` are now read**, including `bash -o pipefail -c "..."`. Before, they were not seen as test runs at all.
 
 - **Easy first run and an easy way to define "done".**

@@ -126,15 +126,18 @@ function splitSegments(cmd: string, pipefail = false): Segment[] {
 }
 
 /**
- * Whether something after segment `i` hides its exit status: a pipe without `pipefail`, `||`, `&`,
- * or another command after `;`. `&&` keeps it, because the chain stops on failure.
+ * Whether something after segment `i` hides its exit status: a pipe without `pipefail`, or, at the
+ * end of its `&&` chain, `||`, `&` or another command after `;`. `&&` itself keeps it, because the
+ * chain stops on failure; for the same reason a pipe later in the chain cannot hide it.
  */
 function hidesStatus(segments: Segment[], i: number): boolean {
   let j = i;
   while (segments[j]!.sepAfter === '|' && segments[j]!.pipefail) j++;
+  if (segments[j]!.sepAfter === '|') return true;
+  while (segments[j]!.sepAfter === '&&' || segments[j]!.sepAfter === '|') j++;
   const sep = segments[j]!.sepAfter;
   const next = segments[j + 1];
-  return sep === '|' || sep === '||' || sep === '&' || (sep === ';' && !!next && next.text !== '');
+  return sep === '||' || sep === '&' || (sep === ';' && !!next && next.text !== '');
 }
 
 const isHidden = (segments: Segment[], i: number) => hidesStatus(segments, i) || segments[i]!.shellEnds.some((end) => hidesStatus(segments, segments.indexOf(end)));
